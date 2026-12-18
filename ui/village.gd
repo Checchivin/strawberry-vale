@@ -1,0 +1,421 @@
+extends "res://ui/page.gd"
+
+const Village = preload("res://core/village.gd")
+const World = preload("res://ui/pebblebrook.tscn")
+const PINE = Color("#255b57")
+const SPEED = 388.0
+const REACH = 66.0
+const MOVE_KEYS = {KEY_LEFT:Vector2.LEFT, KEY_A:Vector2.LEFT,
+	KEY_RIGHT:Vector2.RIGHT, KEY_D:Vector2.RIGHT, KEY_UP:Vector2.UP,
+	KEY_W:Vector2.UP, KEY_DOWN:Vector2.DOWN, KEY_S:Vector2.DOWN}
+const NAMES = {"sign":"Read sign", "moon":"Moon", "sun":"Sun", "jar":"Check jar", "near_seeds":"Seeds",
+	"far_seeds":"Seeds", "cottage":"Cottage", "bridge":"Bridge"}
+
+var v: Dictionary
+var world: Node2D
+var leader: Marker2D
+var leader_pet: Sprite2D
+var speaker: String
+var points := {}
+var approaches := {}
+var targets := {}
+var ground: Array[Rect2]
+var corners: Array[Vector2]
+var path := PackedVector2Array()
+var queued := ""
+var keys := {}
+var moving_lamp := false
+var message := ""
+var next_step: Label
+var detail: Label
+var feedback: Label
+var keyboard: Label
+var listen_button: Button
+var hint_button: Button
+var minus_button: Button
+var move_button: Button
+var replay_button: Button
+var retry_button: Button
+var marks: Control
+
+func build():
+	v = d.village
+	world = World.instantiate()
+	add_child(world)
+	var surface: Control = world.get_node("GroundInput")
+	surface.gui_input.connect(walk_on_ground.bind(surface))
+	leader = world.get_node("Actors/Leader")
+	leader_pet = leader.get_node("Pet")
+	var guide: Marker2D = world.get_node("Actors/Guide")
+	var guide_id := 1 if d.wins[0] > 0 else 0
+	speaker = model.FRIENDS[guide_id]
+	set_pet(leader_pet, d.hero)
+	set_pet(guide.get_node("Pet"), guide_id)
+	guide.visible = d.hero != guide_id
+	for region in world.get_node("Obstacles/Walkable").get_children():
+		ground.append(region.get_rect())
+	for marker in world.get_node("Obstacles/Waypoints").get_children():
+		corners.append(marker.position)
+	for point in world.get_node("InteractionPoints").get_children():
+		var id := String(point.name)
+		points[id] = point
+		approaches[id] = point.position + point.get_node("Approach").position
+		var p: Vector2 = point.position
+		var b := btn("",p.x-55,p.y-76,110,116,walk_to.bind(id),TEAL)
+		b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+		b.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
+		b.add_theme_stylebox_override("hover",skin(Color(1,0.97,0.68,0.16),PALE,19,0))
+		b.add_theme_stylebox_override("pressed",skin(Color(1,0.97,0.68,0.30),GOLD,19,0))
+		b.tooltip_text = NAMES[id]
+		b.name = "Target_" + id
+		var plate := box(p.x-54,p.y+5,108,31,NAVY,PALE,12)
+		var caption := label(NAMES[id],p.x-54,p.y+5,108,31,18,CREAM)
+		targets[id] = [b,plate,caption]
+	build_hud()
+	if Village.start(v, d.reading, d.math):
+		app.save(false)
+	refresh()
+	get_window().focus_exited.connect(cancel_input)
+
+func set_pet(sprite: Sprite2D, id: int):
+	sprite.region_rect.position = Vector2((id % 3)*512, floori(id / 3.0)*512)
+
+func build_hud():
+	world.get_node("HUD/Header").add_theme_stylebox_override("panel",skin(NAVY,NAVY,0,0))
+	world.get_node("HUD/Instructions").add_theme_stylebox_override("panel",skin(CREAM,EDGE,23))
+	world.get_node("HUD/Actions").add_theme_stylebox_override("panel",skin(NAVY,PALE,23))
+	back()
+	label("Pebblebrook",204,13,520,67,47,CREAM,false,HORIZONTAL_ALIGNMENT_LEFT)
+	label("Arrows / WASD to walk  ·  E to interact",735,15,512,32,22,CREAM,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	keyboard = label("",682,49,565,33,22,PALE,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	next_step = label("",44,658,712,32,24,TEAL,false,HORIZONTAL_ALIGNMENT_LEFT)
+	detail = label("",44,692,712,53,23,INK,true,HORIZONTAL_ALIGNMENT_LEFT)
+	feedback = label("",44,744,713,28,19,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
+	listen_button = btn("Listen",807,660,118,48,listen,PINE,21)
+	hint_button = btn("Hint",936,660,118,48,give_hint,GOLD,21)
+	minus_button = btn("Return 1 seed",1065,660,175,48,return_seed,PINE,20)
+	move_button = btn("Move lantern",807,719,172,48,toggle_move,PINE,21)
+	replay_button = btn("Play again",991,719,140,48,replay,GOLD,21)
+	retry_button = btn("Retry save",1139,719,102,48,retry_save,GOLD,17)
+	marks = Control.new()
+	rect(marks,44,726,713,22)
+
+func refresh():
+	var clue: Array = Village.CLUES[v.clue]
+	var site: String = v.lamp
+	world.get_node("InteractionPoints/cottage/Light").visible = site == "cottage"
+	world.get_node("InteractionPoints/bridge/Light").visible = site == "bridge"
+	var basket: String = clue[2]
+	var basket_open: bool = v.stage in ["seeds","hang","lit"]
+	points[basket].get_node("Prop").region_rect.position.x = 768 if basket_open else 128 if basket == "moon" else 256
+	points.jar.visible = basket_open
+	for widget in targets.jar:
+		widget.visible = basket_open
+	for id in targets:
+		var widgets: Array = targets[id]
+		var active := active_target(id)
+		var style: StyleBox = skin(GOLD,EDGE,12,3) if active else skin(NAVY,PALE,12,2)
+		widgets[1].add_theme_stylebox_override("panel",style)
+		widgets[2].add_theme_color_override("font_color",INK if active else CREAM)
+	feedback.text = message
+	if moving_lamp:
+		next_step.text = "Move your lantern"
+		detail.text = "Choose the Cottage or Bridge post."
+	else:
+		match v.stage:
+			"sign":
+				next_step.text = speaker + " needs a light"
+				detail.text = "Read the sign to find the lantern jar."
+				if feedback.text.is_empty():
+					feedback.text = "Pip is helping Clover." if speaker == "Pip" else "Clover wants to guide everyone home."
+			"basket":
+				next_step.text = "Find the basket"
+				detail.text = clue[0]
+				if v.read_help != "":
+					feedback.text = ("Try again. " if v.read_help == "wrong" else "") + clue[1]
+			"seeds":
+				next_step.text = "Fill the jar   ·   %d added" % v.seeds
+				detail.text = math_line()
+				if v.checked == v.seeds:
+					var difference: int = v.math.target-v.math.fixed-v.seeds
+					feedback.text = ("Add %d more. Check again." % difference if difference > 0
+						else "Return %d. Check again." % -difference)
+				elif v.math_hint:
+					feedback.text = "Add %d seeds. Count the gold marks, then check the jar." % (v.math.target-v.math.fixed)
+				elif feedback.text.is_empty():
+					feedback.text = "Tap a seed patch, then visit Check jar."
+			"hang":
+				next_step.text = "Where should the light go?"
+				detail.text = "Choose the Cottage or Bridge post."
+			"lit":
+				next_step.text = "Lantern at the " + site.capitalize()
+				detail.text = speaker + " says, “Now everyone can find their way home!”"
+				if feedback.text.is_empty():
+					feedback.text = "You can move your light or play again."
+	detail.position.y = 682 if v.stage == "seeds" and not moving_lamp else 691
+	detail.size.y = 43 if v.stage == "seeds" and not moving_lamp else 53
+	for child in marks.get_children():
+		marks.remove_child(child)
+		child.queue_free()
+	if v.stage == "seeds" and not moving_lamp:
+		draw_marks()
+	hint_button.visible = not moving_lamp and v.stage in ["basket", "seeds"]
+	minus_button.visible = not moving_lamp and v.stage == "seeds"
+	minus_button.disabled = v.seeds == 0
+	move_button.visible = site != ""
+	move_button.text = "Cancel move" if moving_lamp else "Move lantern"
+	replay_button.visible = v.stage == "lit" and not moving_lamp and v.turn < Village.MAX_TURNS
+	retry_button.visible = app.save_pending
+	if app.save_pending:
+		feedback.text = "Could not save. Retry save before quitting."
+	update_keyboard()
+
+func math_line() -> String:
+	var task: Dictionary = v.math
+	match task.level:
+		0: return "Put %d seeds in the jar." % task.target
+		1: return "Put %d + %d seeds in the jar." % [task.part, task.target-task.part]
+		_: return "%d + ? = %d. How many seeds do you add?" % [task.fixed,task.target]
+
+func draw_marks():
+	var fixed: int = v.math.fixed
+	for i in fixed + v.seeds:
+		var dot := Panel.new()
+		var locked: bool = i < fixed
+		var style := skin(Color("#b0d6ee") if locked else GOLD,INK,3 if locked else 10,0)
+		style.set_border_width_all(2)
+		dot.add_theme_stylebox_override("panel",style)
+		dot.position = Vector2(i*19,1)
+		dot.size = Vector2(17,17)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marks.add_child(dot)
+	var caption := Label.new()
+	caption.add_theme_font_override("font",FONT)
+	caption.add_theme_font_size_override("font_size",18)
+	caption.add_theme_color_override("font_color",INK)
+	caption.text = "%d fixed  ·  %d added" % [fixed,v.seeds] if fixed else "%d added" % v.seeds
+	caption.position = Vector2((fixed+v.seeds)*19+8,-4)
+	marks.add_child(caption)
+
+func active_target(id: String) -> bool:
+	if moving_lamp:
+		return id in Village.SITES
+	match v.stage:
+		"sign": return id == "sign"
+		"basket": return id in Village.BASKETS
+		"seeds": return id in ["near_seeds","far_seeds","jar"]
+		"hang": return id in Village.SITES
+	return false
+
+func listen():
+	var words := detail.text.replace("+ ?"," plus blank").replace("+"," plus ").replace(" = "," equals ")
+	if not app.speak(words):
+		message = "No English voice found. You can read the words here."
+		refresh()
+		if not app.save_pending:
+			feedback.text = message
+
+func give_hint():
+	if moving_lamp:
+		return
+	if Village.hint(v) or app.save_pending:
+		app.save(false)
+	refresh()
+
+func return_seed():
+	if not moving_lamp and Village.adjust(v, -1):
+		message = "One seed returned."
+		app.save(false)
+		refresh()
+
+func retry_save():
+	app.save(false)
+	refresh()
+
+func toggle_move():
+	cancel_walk()
+	moving_lamp = not moving_lamp
+	message = ""
+	refresh()
+
+func replay():
+	if not moving_lamp and Village.replay(v,d.reading,d.math):
+		cancel_walk()
+		message = ""
+		app.save(false)
+		refresh()
+
+func interact(id: String):
+	message = ""
+	var changed := false
+	var sound := 0
+	var stage: String = v.stage
+	if moving_lamp:
+		if id in Village.SITES:
+			changed = Village.relocate(v,id)
+			moving_lamp = false
+			message = "Lantern at the " + id.capitalize() + "."
+	elif id == "sign":
+		changed = Village.read_sign(v)
+		if not changed:
+			message = Village.CLUES[v.clue][0]
+	elif id in Village.BASKETS:
+		changed = Village.choose_basket(v,id)
+		if stage == "basket":
+			sound = 1 if v.stage == "seeds" else 2
+			if v.stage == "seeds":
+				message = "You found the jar!"
+		elif stage == "sign":
+			message = "Read the sign for your clue."
+	elif id in ["near_seeds","far_seeds"]:
+		changed = Village.adjust(v,1)
+		if stage == "seeds" and not changed:
+			message = "The jar is full. Return a seed or check the jar."
+		elif stage in ["sign","basket"]:
+			message = "Find the jar in one of the baskets first."
+	elif id == "jar":
+		changed = Village.check_jar(v)
+		if stage == "seeds":
+			sound = 1 if v.stage == "hang" else 2
+			if v.stage == "hang":
+				message = "The jar is ready to shine!"
+	elif id in Village.SITES:
+		changed = Village.hang(v,id)
+		sound = 3
+		if stage in ["sign","basket","seeds"]:
+			message = "Fill the jar before you hang the lantern."
+	if changed:
+		app.save(false)
+		app.chime(sound)
+	refresh()
+
+func nearby() -> String:
+	var closest := ""
+	var limit := REACH
+	for id in points:
+		if not points[id].visible:
+			continue
+		var distance := minf(leader.position.distance_to(points[id].position),leader.position.distance_to(approaches[id]))
+		if distance < limit:
+			closest = id
+			limit = distance
+	return closest
+
+func update_keyboard():
+	var id := nearby()
+	keyboard.text = "Click or tap to walk" if id == "" else "E   ·   " + NAMES[id]
+
+func walkable(p: Vector2) -> bool:
+	for area in ground:
+		if area.has_point(p):
+			return true
+	return false
+
+func nearest_ground(p: Vector2) -> Vector2:
+	var distance := INF
+	var nearest := leader.position
+	for area in ground:
+		var spot := p.clamp(area.position + Vector2.ONE, area.end - Vector2.ONE)
+		if p.distance_squared_to(spot) < distance:
+			nearest = spot
+			distance = p.distance_squared_to(spot)
+	return nearest
+
+func clear_segment(a: Vector2, b: Vector2) -> bool:
+	if not walkable(a) or not walkable(b):
+		return false
+	# Between rectangle edges, every point is on the same side of each boundary.
+	var cuts: Array[float] = [0.0,1.0]
+	var direction := b-a
+	for area in ground:
+		for axis in 2:
+			if is_zero_approx(direction[axis]):
+				continue
+			for edge in [area.position[axis],area.end[axis]]:
+				var t: float = (edge-a[axis])/direction[axis]
+				if t > 0.0 and t < 1.0:
+					cuts.append(t)
+	cuts.sort()
+	for i in range(1,cuts.size()):
+		if not walkable(a.lerp(b, (cuts[i-1]+cuts[i])*0.5)):
+			return false
+	return true
+
+func path_to(p: Vector2, action := ""):
+	cancel_walk()
+	var nodes: Array[Vector2] = [leader.position, nearest_ground(p)]
+	nodes.append_array(corners)
+	var graph := AStar2D.new()
+	for i in nodes.size():
+		graph.add_point(i,nodes[i])
+		for j in i:
+			if clear_segment(nodes[j],nodes[i]):
+				graph.connect_points(j,i)
+	path = graph.get_point_path(0,1)
+	if not path.is_empty():
+		path.remove_at(0)
+		queued = action
+
+func walk_to(id: String):
+	path_to(approaches[id],id)
+
+func cancel_walk():
+	path.clear()
+	queued = ""
+
+func cancel_input():
+	keys.clear()
+	cancel_walk()
+
+func _input(event):
+	if event is InputEventKey:
+		var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		if MOVE_KEYS.has(key):
+			if event.pressed:
+				keys[key] = MOVE_KEYS[key]
+				cancel_walk()
+			else:
+				keys.erase(key)
+			get_viewport().set_input_as_handled()
+		elif key == KEY_E and event.pressed and not event.echo:
+			cancel_walk()
+			var id := nearby()
+			if id != "":
+				interact(id)
+			get_viewport().set_input_as_handled()
+
+func walk_on_ground(event: InputEvent, surface: Control):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		path_to(surface.position + event.position)
+		surface.accept_event()
+
+func tick(delta: float):
+	if leader == null:
+		return
+	var old := leader.position
+	var axis := Vector2.ZERO
+	for direction in keys.values():
+		axis += direction
+	var distance := SPEED * minf(delta,0.04)
+	if axis != Vector2.ZERO:
+		cancel_walk()
+		var step := axis.normalized()*distance
+		for offset in [step,Vector2(step.x,0),Vector2(0,step.y)]:
+			if offset != Vector2.ZERO and clear_segment(old,old+offset):
+				leader.position += offset
+				break
+	elif not path.is_empty():
+		var goal := path[0]
+		leader.position = old.move_toward(goal,distance)
+		if leader.position.is_equal_approx(goal):
+			path.remove_at(0)
+			if path.is_empty() and not queued.is_empty():
+				var action := queued
+				queued = ""
+				interact(action)
+	if old.x != leader.position.x:
+		leader_pet.flip_h = leader.position.x < old.x
+	leader_pet.position.y = -32.0
+	if d.motion and old != leader.position:
+		leader_pet.position.y -= absf(sin(clock*16))*5
+	update_keyboard()

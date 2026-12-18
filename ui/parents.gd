@@ -1,6 +1,5 @@
 extends "res://ui/page.gd"
 
-const Store = preload("res://core/save_store.gd")
 var status: Label
 var file_picker: FileDialog
 var candidate := {}
@@ -15,20 +14,34 @@ func build():
 		var who: String = ["math","reading"][i]
 		var s: Dictionary = d[who]
 		var x := 98+i*564
-		label(who.capitalize(),x,126,501,50,32)
+		label(who.capitalize(),x,117,501,50,32)
 		var mode: String = model.lessons.LEVELS[s.mode if s.mode != -1 else s.level]
-		btn(("Auto  •  " if s.mode == -1 else "Fixed  •  ")+mode+"   ›",x,186,519,55,cycle.bind(who),TEAL,22)
-		label("%d of %d without hints or retries" % [s.first,s.solved],x,252,519,40,22)
+		btn(("Auto  •  " if s.mode == -1 else "Fixed  •  ")+mode+"   ›",x,167,519,55,cycle.bind(who),Color("#255b57"),22)
+		label("%d of %d without hints or retries" % [s.first,s.solved],x,228,519,40,22)
 		var row := 0
 		for skill in s.skills:
 			var scores: Array = s.skills[skill]
-			label(skill,x+9,299+29*row,332,29,20,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
-			label("%d / %d" % scores,x+335,299+29*row,165,29,20,TEAL,false,HORIZONTAL_ALIGNMENT_RIGHT)
+			label(skill,x+9,270+28*row,332,28,19,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
+			label("%d / %d" % scores,x+335,270+28*row,165,28,19,TEAL,false,HORIZONTAL_ALIGNMENT_RIGHT)
 			row += 1
 		if row == 0:
 			label("Play a quest to see skill results.",x,342,519,49,21,TEAL)
-	label("Tap a level to change it. Auto moves up after five unaided answers and down after two misses on one question.",106,507,1068,66,21,INK,true)
-	status = label("Progress saves on this device. Import accepts Starberry browser saves.",92,579,1096,49,20,TEAL,true)
+	box(91,470,1098,112,Color("#e7f3df"),TEAL,16)
+	var village: Dictionary = d.village
+	var progress: String = {
+		"sign":"Read the sign", "basket":"Find the basket", "seeds":"Fill the jar",
+		"hang":"Choose a lamp site", "lit":"Lantern hung"
+	}[village.stage] if village.clue != "" else "Ready to visit"
+	if village.lamp != "":
+		progress = "Lantern at the "+village.lamp if village.stage == "lit" else progress+"  ·  Light at the "+village.lamp
+	label("Pebblebrook  •  "+progress,104,477,1072,34,23,TEAL)
+	for i in 2:
+		var subject: String = ["Math","Reading"][i]
+		var totals: Array = village[subject.to_lower()+"_totals"]
+		label("%s  •  %d independent  ·  %d assisted" % [subject,totals[0],totals[1]],106+i*560,511,507,30,20)
+	label("Hints and incorrect checks or basket choices count as assisted.",104,544,1072,26,19)
+	label("Auto rises after five unaided rescue answers and drops after two misses on one question.",106,586,1068,27,18,INK)
+	status = label("Progress saves on this device. Import accepts Starberry browser saves.",92,613,1096,31,20,TEAL,true)
 	if not app.notice.is_empty():
 		status.text = app.notice
 		app.notice = ""
@@ -94,8 +107,13 @@ func confirm(reset: bool):
 	popup.popup_centered(Vector2i(480,190))
 
 func replace(reset: bool):
+	if app.current != self:
+		return
 	var incoming: Dictionary = model.fresh() if reset else candidate
 	if not incoming.is_empty() and app.store.store(incoming):
+		candidate = {}
+		app.save_pending = false
+		app.notice = ""
 		model.data = incoming
 		app.go("map")
 	else:

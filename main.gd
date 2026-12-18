@@ -6,6 +6,8 @@ const MapPage = preload("res://ui/map.gd")
 const HomePage = preload("res://ui/home.gd")
 const QuestPage = preload("res://ui/quest.gd")
 const MeadowPage = preload("res://ui/meadow.gd")
+const VillagePage = preload("res://ui/village.gd")
+const SAVE_ERROR = "Saving failed. Try again or export a copy from Parent settings."
 const ParentsPage = preload("res://ui/parents.gd")
 var model := Adventure.new()
 var store := Store.new()
@@ -16,6 +18,7 @@ var gift_id := 0
 var pending_id := 1
 var trail_mode := 0
 var notice := ""
+var save_pending := false
 var player := AudioStreamPlayer.new()
 var melodies := []
 
@@ -39,6 +42,7 @@ func go(dest: String):
 	match dest:
 		"map": current = MapPage.new()
 		"quest": current = QuestPage.new()
+		"village": current = VillagePage.new()
 		"parents": current = ParentsPage.new()
 		"meadow","practice":
 			if dest == "meadow":
@@ -54,12 +58,22 @@ func _unhandled_key_input(event):
 		go("map")
 		get_viewport().set_input_as_handled()
 
-func save():
-	if not store.store(model.data):
-		notice = "Saving failed. Export a copy from Parent settings."
-		var error: Label = current.label(notice,160,80,960,48,22,Color.WHITE)
-		error.add_theme_constant_override("outline_size",9)
-		error.add_theme_color_override("font_outline_color",Color.DARK_RED)
+func save(show_error := true) -> bool:
+	save_pending = not store.store(model.data)
+	if save_pending:
+		notice = SAVE_ERROR
+		if show_error:
+			var error: Label = current.get_node_or_null("SaveError")
+			if error == null:
+				error = current.label(notice,160,78,960,36,21,Color.WHITE)
+				error.name = "SaveError"
+				error.add_theme_constant_override("outline_size",9)
+				error.add_theme_color_override("font_outline_color",Color.DARK_RED)
+	elif notice == SAVE_ERROR:
+		notice = ""
+	if not save_pending and current.has_node("SaveError"):
+		current.get_node("SaveError").queue_free()
+	return not save_pending
 
 func speak(words: String) -> bool:
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):

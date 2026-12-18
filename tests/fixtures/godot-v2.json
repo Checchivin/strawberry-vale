@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "hero": 1,
+  "stars": 12,
+  "wins": [1, 0, 0, 0, 0],
+  "garden": [1, -1, -1, -1, -1],
+  "math": {"mode": 2, "level": 0, "streak": 2, "solved": 4, "first": 4, "deck": [2, 0, 2], "skills": {"Counting": [2, 2], "Missing addends": [2, 2]}},
+  "reading": {"mode": -1, "level": 1, "streak": 0, "solved": 3, "first": 2, "deck": [2, 1, 0], "skills": {"Rhymes": [1, 2], "Short stories": [1, 1]}},
+  "sound": false,
+  "motion": false,
+  "trails": [3, 2],
+  "run": {"id": 2, "step": 1, "caught": [], "level": 1, "roll": 1729, "helped": true, "misses": []}
+}

@@ -4,19 +4,21 @@ The first long-term goal is a small, replayable world a six-year-old can navigat
 
 ## 0.2 • playable foundation
 
-Five rescues, six companions, ten garden decorations, 60 reading prompts, generated math, three levels per subject, free play, a parent summary and local backup transfer are implemented. The map uses buttons, the meadow uses free movement, and each rescue follows the same four-question format. The next release should test whether exploration and story choices make children want to return.
+Five rescues, six companions, ten garden decorations, 60 reading prompts, generated math, three levels per subject, free play, a parent summary and local backup transfer are implemented. The map uses buttons, the meadow uses free movement, and each rescue follows the same four-question format. Pebblebrook adds a place to test whether exploration and story choices make children want to return.
 
 ## 0.3 • Pebblebrook village
 
-Build one small walkable hub. Pip and the selected companion visit the cottage, brook and lantern post. Clover wants to guide the animals home before dusk. The child follows a clue, gathers materials and chooses where to hang a lantern. The finished lantern stays in the world.
+Playable from a fresh map. Pip gives Clover’s request before her rescue. Afterward, Clover can give it herself. The selected companion walks from the cottage along the lawn and across the brook.
 
-| Story moment | Child action | Skill | World response |
-| --- | --- | --- | --- |
-| Find the parcel | Follow a sign to the red or blue basket | Initial letter or short clue | Correct basket opens |
-| Prepare the light | Collect the requested number of glowing seeds | Counting or addition | Seeds visibly light up the jar |
-| Pick a home | Choose the bridge or cottage | Free choice | A permanent lamp appears and Clover reacts |
+| Story moment | Child action | World response |
+| --- | --- | --- |
+| Find the jar | Read a clue and choose the Moon or Sun basket | The basket opens or offers a clue for another try |
+| Prepare the light | Gather and return seeds, then check the jar | Fixed and added lights stay distinct, and the check says what to correct |
+| Pick a home | Choose the Cottage or Bridge | One permanent lantern glows and can be moved during later visits |
 
-Offer one-click walking and arrow keys with a clear interact prompt. Keep the camera fixed and distances short. Save after each objective. Players who prefer the original quests can use the map directly. Measure whether the child can find the task, fix a mistake, and return to the garden without adult navigation. See the accompanying Codex prompt for implementation details.
+Each subject uses its own difficulty setting. Schema v3 saves the active tasks and lamp in the existing Godot slot. The parent report counts village objectives independently of rescue answers. Village play preserves paused questions and meadow pickups. README lists the headless and graphical test commands.
+
+**Family exit test** — Find the sign, recover from a wrong basket or overfilled jar, choose a lamp site and find the glow again after quitting. Aim for three to five minutes.
 
 ## 0.4 • player identity and collection
 
@@ -52,4 +54,4 @@ Let your child lead for five to ten minutes. Write down where he pauses or asks 
 
 ## Working rhythm
 
-Keep one playable version per milestone. Retain 0.1 as the browser fallback and 0.2 as the Godot baseline. Use small commits, include save migration tests with schema changes and package a clean project after every milestone. The version numbers describe a proposed sequence, with no scheduled release dates.
+Keep one playable version per milestone. Retain 0.1 as the browser fallback and 0.2 as the Godot migration baseline. Use small commits, include save migration tests with schema changes and package a clean project after every milestone. The version numbers describe a proposed sequence, with no scheduled release dates.

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Village = preload("res://core/village.gd")
 const Adventure = preload("res://core/adventure.gd")
 var slot := "user://vale-v2.json"
 var warning := ""
@@ -23,7 +24,7 @@ func _ints(a: Array) -> Array:
 
 # Whitelist recognized values. Never interpret user save fields as scripts or resources.
 func decode(x) -> Dictionary:
-	if not x is Dictionary or not _num(x.get("version"),1,2):
+	if not x is Dictionary or not _num(x.get("version"),1,3):
 		return {}
 	if not _list(x.get("wins"),5) or not _list(x.get("garden"),5,-1,9):
 		return {}
@@ -43,7 +44,7 @@ func decode(x) -> Dictionary:
 	d.hero = int(x.hero)
 	d.stars = int(x.stars)
 	d.sound = x.sound
-	if x.version == 2:
+	if x.version >= 2:
 		if not _list(x.get("trails"),2) or not x.get("motion") is bool:
 			return {}
 		d.trails = _ints(x.trails)
@@ -68,8 +69,12 @@ func decode(x) -> Dictionary:
 			if not allowed or not _list(s.skills[skill],2) or s.skills[skill][0] > s.skills[skill][1]:
 				return {}
 			d[subject].skills[skill] = _ints(s.skills[skill])
+	if x.version >= 3:
+		d.village = Village.decode(x.get("village"))
+		if d.village.is_empty():
+			return {}
 	var r = x.get("run")
-	if (x.version == 1 and r == null) or (x.version == 2 and r is Dictionary and r.is_empty()):
+	if (x.version == 1 and r == null) or (x.version >= 2 and r is Dictionary and r.is_empty()):
 		return d
 	if not r is Dictionary or not _num(r.get("id"),1,mini(5,model.rescued()+1)) or not _num(r.get("step"),0,4):
 		return {}

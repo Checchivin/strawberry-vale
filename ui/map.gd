@@ -48,6 +48,7 @@ func build():
 	status = label(msg,353,727,465,40,21,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
 	btn(("Replay" if complete else "Play") if d.run.is_empty() else "Resume",829,691,202,70,site.bind(next),GOLD,31)
 	btn("Garden",26,693,178,70,app.go.bind("garden"),NAVY)
+	btn("Village",1077,601,177,64,app.go.bind("village"),GOLD,27)
 	btn("Trails",1077,693,177,70,app.go.bind("trails"),NAVY)
 
 func site(id: int):

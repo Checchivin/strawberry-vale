@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Village = preload("res://core/village.gd")
 const Lessons = preload("res://core/lessons.gd")
 const FRIENDS = ["Pip","Clover","Ripple","Button","Luna","Sunny"]
 const PLACES = ["My garden","Pebble Bridge","Mushroom Hill","Crystal Gate","Blossom Tree","Star Tower"]
@@ -20,8 +21,9 @@ func _subject() -> Dictionary:
 	return {"mode":-1, "level":0, "streak":0, "solved":0, "first":0, "deck":[0,0,0], "skills":{}}
 
 func fresh() -> Dictionary:
-	return {"version":2, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
-		"math":_subject(), "reading":_subject(), "sound":true, "run":{}, "trails":[0,0], "motion":true}
+	return {"version":3, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
+		"math":_subject(), "reading":_subject(), "sound":true, "run":{}, "trails":[0,0], "motion":true,
+		"village":Village.fresh()}
 
 func rescued() -> int:
 	return 5-data.wins.count(0)
