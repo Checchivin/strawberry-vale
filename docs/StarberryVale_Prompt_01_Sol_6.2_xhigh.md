@@ -1,0 +1,23 @@
+# Codex • Sol 6.2 xhigh • Starberry Vale 0.3 • Pebblebrook
+
+Work directly in the Starberry Vale Godot project. Implement, test and document the first walkable village. Start by inspecting the actual checkout, git status, project.godot, README, docs/ROADMAP.md, main.gd, core/, ui/ and tests/. Preserve unrelated changes. If this checkout contains later work, integrate with it. Keep the family’s existing browser project untouched.
+
+## The experience
+
+A six-year-old opens the map and enters Pebblebrook. Clover needs a lantern so the animals can find their way home. The player walks to a basket, reads a clue, gathers the right number of glowing seeds and decides where the lantern should shine. The child sees the lamp in its chosen location on future visits. Aim for a complete three-to-five-minute activity with no timers, losing state, ads, accounts, external services or purchase mechanics.
+
+## Build the complete slice
+
+1. Add a Village button to the world map with a clear return route. Keep Play, Resume, garden, friends, both trails, settings and the five rescues working. The village is accessible immediately. Before Clover’s rescue, have Pip give the request on her behalf. A paused rescue must survive all village actions.
+2. Create an editable Godot 2D scene for the village with a walkable lawn, cottage, brook, two distinct baskets, a lantern post, a player and a friendly quest giver. Reuse existing art where it fits. Use original vector art or new original sprites for the lantern, jar, collectibles, clues and signs. Add painted ground shadows and distinct foreground depth. Keep walkable ground aligned with the artwork. Use collision boundaries for water and buildings. Support arrow keys, WASD, click-to-walk and a large tap-to-interact target. Route around obstacles or stop safely. Give keyboard users a visible interaction prompt.
+3. Give each story step one short instruction and an optional Listen button using the existing voice helper. Early readers match an initial letter on an illustrated sign. Growing readers interpret a short clue. Exploring readers infer the right basket from two details. Include text or symbols as well as color. A wrong choice gives a helpful clue and an immediate retry. Use the current reading level or its manual override.
+4. Show the seed target in a visible jar. Begin with counting to five, then sums to ten, then a missing addend within twenty. Use the current math level. Let the child collect and return seeds before confirming the count. Offer count marks and a spoken hint. Make count manipulation part of the scene. Avoid a sequence of full-screen multiple-choice cards.
+5. After both objectives, offer a free choice between the cottage and bridge lantern. Show a short glow animation, a thank-you and a persistent lamp. Respect reduced motion, sound choices and the existing visual style. Add a way to relocate the lamp. Replay can change the clues and targets. Award the permanent lantern once. Keep the original rescue economy intact.
+6. Introduce a small village state model and data-driven clues with stable IDs. Keep movement and rendering separate from objective completion. Preserve all previous save fields. Upgrade v1 browser and v2 Godot saves with defaults and fixtures. Handle a partially completed visit, duplicate interactions, invalid imports and recovery from a failed write. Preserve the pending rescue’s seed, choices, attempts and hint state. Keep the existing user data location.
+7. Show village progress and a separate count of assisted versus independent objectives in parent settings. Make clear what is counted. Store no names or personal information. Keep the original skill statistics intact.
+
+## Acceptance checks
+
+Run the original Godot headless import, launch and both tests as documented in README. Add a village test script that exercises all three difficulty bands, both lantern placements, an incorrect clue, excess seeds, correction, replay, reload after each objective and idempotent completion. Test entering during an active rescue and returning to the identical question. Include at least one input-driven test through the new scene. Verify that movement cannot wander into a blocked area or leave a player stuck. Check text and click targets at 1280×800 and a smaller window with aspect preservation.
+
+Use a real graphical run if available. Distinguish visual checks from headless checks. Fix failures, update README and ROADMAP with the real implementation and test commands, and leave F5 launching the game. Return a short summary of what changed, test results, any remaining limitations and a parent-friendly playtest route. Keep all changes local unless specifically asked to commit, push or publish.

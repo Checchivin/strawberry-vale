@@ -1,0 +1,612 @@
+{
+  "Letter sounds": [
+    {
+      "title": "Which letter starts this word?",
+      "line": "sun",
+      "answer": "s",
+      "others": [
+        "m",
+        "p"
+      ],
+      "hint": "Think of a snake. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "moon",
+      "answer": "m",
+      "others": [
+        "t",
+        "n"
+      ],
+      "hint": "Think of milk. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "pig",
+      "answer": "p",
+      "others": [
+        "b",
+        "k"
+      ],
+      "hint": "Think of a pink pen. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "fish",
+      "answer": "f",
+      "others": [
+        "h",
+        "r"
+      ],
+      "hint": "Think of a fin. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "cat",
+      "answer": "c",
+      "others": [
+        "t",
+        "w"
+      ],
+      "hint": "Think of a cup. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "dog",
+      "answer": "d",
+      "others": [
+        "g",
+        "b"
+      ],
+      "hint": "Think of a duck. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "log",
+      "answer": "l",
+      "others": [
+        "g",
+        "r"
+      ],
+      "hint": "Think of a leaf. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "hat",
+      "answer": "h",
+      "others": [
+        "t",
+        "s"
+      ],
+      "hint": "Think of a hand. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "red",
+      "answer": "r",
+      "others": [
+        "d",
+        "w"
+      ],
+      "hint": "Think of a rose. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "bat",
+      "answer": "b",
+      "others": [
+        "d",
+        "t"
+      ],
+      "hint": "Think of a ball. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "top",
+      "answer": "t",
+      "others": [
+        "f",
+        "p"
+      ],
+      "hint": "Think of a tent. Look at the first letter."
+    },
+    {
+      "title": "Which letter starts this word?",
+      "line": "nest",
+      "answer": "n",
+      "others": [
+        "s",
+        "m"
+      ],
+      "hint": "Think of a net. Look at the first letter."
+    }
+  ],
+  "Rhymes": [
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "cat",
+      "answer": "hat",
+      "others": [
+        "cup",
+        "hen"
+      ],
+      "hint": "Listen for the same ending. Look for “at.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "bug",
+      "answer": "rug",
+      "others": [
+        "bag",
+        "rag"
+      ],
+      "hint": "Listen for the same ending. Look for “ug.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "log",
+      "answer": "dog",
+      "others": [
+        "dig",
+        "leg"
+      ],
+      "hint": "Listen for the same ending. Look for “og.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "sun",
+      "answer": "run",
+      "others": [
+        "sit",
+        "red"
+      ],
+      "hint": "Listen for the same ending. Look for “un.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "fish",
+      "answer": "dish",
+      "others": [
+        "duck",
+        "fin"
+      ],
+      "hint": "Listen for the same ending. Look for “ish.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "bee",
+      "answer": "tree",
+      "others": [
+        "toy",
+        "bell"
+      ],
+      "hint": "Listen for the same ending. Look for “ee.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "cake",
+      "answer": "lake",
+      "others": [
+        "cup",
+        "look"
+      ],
+      "hint": "Listen for the same ending. Look for “ake.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "fox",
+      "answer": "box",
+      "others": [
+        "fan",
+        "bed"
+      ],
+      "hint": "Listen for the same ending. Look for “ox.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "kite",
+      "answer": "bite",
+      "others": [
+        "kid",
+        "bat"
+      ],
+      "hint": "Listen for the same ending. Look for “ite.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "mop",
+      "answer": "hop",
+      "others": [
+        "map",
+        "hat"
+      ],
+      "hint": "Listen for the same ending. Look for “op.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "bell",
+      "answer": "shell",
+      "others": [
+        "ball",
+        "ship"
+      ],
+      "hint": "Listen for the same ending. Look for “ell.”"
+    },
+    {
+      "title": "Which word rhymes with this one?",
+      "line": "hen",
+      "answer": "pen",
+      "others": [
+        "hug",
+        "pig"
+      ],
+      "hint": "Listen for the same ending. Look for “en.”"
+    }
+  ],
+  "Missing words": [
+    {
+      "title": "Pick the missing word.",
+      "line": "The sun is ___.",
+      "answer": "hot",
+      "others": [
+        "wet",
+        "sad"
+      ],
+      "hint": "Feel the sun on a warm day."
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "A fish can ___.",
+      "answer": "swim",
+      "others": [
+        "read",
+        "sing"
+      ],
+      "hint": "It lives in water."
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "Pip puts a hat on his ___.",
+      "answer": "head",
+      "others": [
+        "foot",
+        "cup"
+      ],
+      "hint": "Where is your hair?"
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "We use our ears to ___.",
+      "answer": "hear",
+      "others": [
+        "smell",
+        "see"
+      ],
+      "hint": "Think of a sound."
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "A bird lays eggs in a ___.",
+      "answer": "nest",
+      "others": [
+        "sock",
+        "shoe"
+      ],
+      "hint": "Where do birds lay eggs?"
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "The ___ says moo.",
+      "answer": "cow",
+      "others": [
+        "cat",
+        "dog"
+      ],
+      "hint": "It gives us milk."
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "We can ___ a book.",
+      "answer": "read",
+      "others": [
+        "drink",
+        "eat"
+      ],
+      "hint": "Look at the words."
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "Put a sock on your ___.",
+      "answer": "foot",
+      "others": [
+        "ear",
+        "nose"
+      ],
+      "hint": "Where are your toes?"
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "A frog can ___.",
+      "answer": "hop",
+      "others": [
+        "write",
+        "bake"
+      ],
+      "hint": "It has strong back legs."
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "A bee has two pairs of ___.",
+      "answer": "wings",
+      "others": [
+        "boots",
+        "hats"
+      ],
+      "hint": "What helps it fly?"
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "Snow feels ___.",
+      "answer": "cold",
+      "others": [
+        "hot",
+        "loud"
+      ],
+      "hint": "Think of ice."
+    },
+    {
+      "title": "Pick the missing word.",
+      "line": "We pick apples from a ___.",
+      "answer": "tree",
+      "others": [
+        "boat",
+        "shoe"
+      ],
+      "hint": "Look for branches."
+    }
+  ],
+  "Short stories": [
+    {
+      "title": "Where is the nut?",
+      "line": "Pip hid a nut in a cup.",
+      "answer": "in a cup",
+      "others": [
+        "on a rug",
+        "in a hat"
+      ],
+      "hint": "Look after the word “in.”"
+    },
+    {
+      "title": "What was red?",
+      "line": "A red bug sat on a log.",
+      "answer": "the bug",
+      "others": [
+        "the log",
+        "the sun"
+      ],
+      "hint": "Find the word after “red.”"
+    },
+    {
+      "title": "Who ran?",
+      "line": "A hen ran to the barn.",
+      "answer": "a hen",
+      "others": [
+        "a cat",
+        "a pup"
+      ],
+      "hint": "Read the first two words."
+    },
+    {
+      "title": "What did the pup find?",
+      "line": "The pup dug up a bone.",
+      "answer": "a bone",
+      "others": [
+        "a ball",
+        "a sock"
+      ],
+      "hint": "Read the last two words."
+    },
+    {
+      "title": "Who has a bell?",
+      "line": "Pip has a map. Kit has a bell.",
+      "answer": "Kit",
+      "others": [
+        "Pip",
+        "both"
+      ],
+      "hint": "Read the second sentence."
+    },
+    {
+      "title": "What did Luna do first?",
+      "line": "Luna ate a plum. Then she took a nap.",
+      "answer": "ate a plum",
+      "others": [
+        "took a nap",
+        "flew away"
+      ],
+      "hint": "Look before “then.”"
+    },
+    {
+      "title": "What was in the mud?",
+      "line": "Ben lost his hat. He found it in the mud.",
+      "answer": "a hat",
+      "others": [
+        "a boot",
+        "a pig"
+      ],
+      "hint": "What did Ben lose?"
+    },
+    {
+      "title": "What did the duck see?",
+      "line": "A duck sat by the pond. It saw a frog.",
+      "answer": "a frog",
+      "others": [
+        "a fish",
+        "a bug"
+      ],
+      "hint": "Look after “saw.”"
+    },
+    {
+      "title": "Where did the fox stop?",
+      "line": "The fox ran past the den and stopped at the hill.",
+      "answer": "the hill",
+      "others": [
+        "the den",
+        "the pond"
+      ],
+      "hint": "The fox ran past the den."
+    },
+    {
+      "title": "What was blue?",
+      "line": "Pip had a red kite and a blue ball.",
+      "answer": "the ball",
+      "others": [
+        "the kite",
+        "the sky"
+      ],
+      "hint": "Find the last word."
+    },
+    {
+      "title": "Why get boots?",
+      "line": "The rain fell. Pip got his boots.",
+      "answer": "wet ground",
+      "others": [
+        "bedtime",
+        "hot sun"
+      ],
+      "hint": "What does rain do to the ground?"
+    },
+    {
+      "title": "Where did Dot put the book?",
+      "line": "Dot put the book on the desk and sat down.",
+      "answer": "on the desk",
+      "others": [
+        "in a bag",
+        "on a bed"
+      ],
+      "hint": "Look for the word “on.”"
+    }
+  ],
+  "Story clues": [
+    {
+      "title": "Who is the third cup for?",
+      "line": "Moss set three cups on the table. Pip and Dot sat down beside him.",
+      "answer": "Moss",
+      "others": [
+        "a stranger",
+        "nobody"
+      ],
+      "hint": "Count the friends at the table."
+    },
+    {
+      "title": "How will Luna get past it?",
+      "line": "The path was blocked by a branch. Luna spread her wings.",
+      "answer": "fly over it",
+      "others": [
+        "dig under it",
+        "swim around it"
+      ],
+      "hint": "Think about what wings do."
+    },
+    {
+      "title": "How was the soup?",
+      "line": "Pip stirred the soup. He blew on each spoonful before he ate it.",
+      "answer": "hot",
+      "others": [
+        "frozen",
+        "gone"
+      ],
+      "hint": "Blowing helps soup cool down."
+    },
+    {
+      "title": "What changed into ice?",
+      "line": "The pond froze overnight. In the morning, Dot put on skates.",
+      "answer": "water",
+      "others": [
+        "grass",
+        "air"
+      ],
+      "hint": "What fills a pond?"
+    },
+    {
+      "title": "What happened just before watering?",
+      "line": "First Pip dug a hole. Then he planted a seed. Last, he watered it.",
+      "answer": "planting",
+      "others": [
+        "digging",
+        "picking fruit"
+      ],
+      "hint": "Find the middle step."
+    },
+    {
+      "title": "Which word best describes Milo?",
+      "line": "Milo gave his only coat to a cold friend. He shivered on the way home.",
+      "answer": "kind",
+      "others": [
+        "greedy",
+        "angry"
+      ],
+      "hint": "How did he help his friend?"
+    },
+    {
+      "title": "What did Pip use?",
+      "line": "The tent was dark. Pip clicked a switch. A beam lit up the map.",
+      "answer": "a flashlight",
+      "others": [
+        "a spoon",
+        "a pillow"
+      ],
+      "hint": "What makes a beam of light?"
+    },
+    {
+      "title": "Which seed grew?",
+      "line": "One seed got water every day. The other stayed dry. Only one grew.",
+      "answer": "the wet one",
+      "others": [
+        "the dry one",
+        "neither"
+      ],
+      "hint": "Seeds need water to grow."
+    },
+    {
+      "title": "Who probably made the prints?",
+      "line": "Pip saw muddy paw prints. They led from the door to a pup asleep on the rug.",
+      "answer": "the pup",
+      "others": [
+        "a bird",
+        "a fish"
+      ],
+      "hint": "Look for an animal with paws."
+    },
+    {
+      "title": "What will Fern do?",
+      "line": "Fern packed a towel and goggles. She walked to the pool.",
+      "answer": "swim",
+      "others": [
+        "go skating",
+        "plant seeds"
+      ],
+      "hint": "Why would she need goggles?"
+    },
+    {
+      "title": "Which season is starting?",
+      "line": "The snow began to melt. Small green leaves appeared on the trees.",
+      "answer": "spring",
+      "others": [
+        "winter",
+        "fall"
+      ],
+      "hint": "When does it get warmer after winter?"
+    },
+    {
+      "title": "Why did Pip run?",
+      "line": "The wind blew hard. Pip ran after his hat and caught it by the gate.",
+      "answer": "to get his hat",
+      "others": [
+        "to get warm",
+        "to open a gate"
+      ],
+      "hint": "Think about what wind can blow away."
+    }
+  ]
+}

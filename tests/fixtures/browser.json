@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "stars": 5,
+  "wins": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "hero": 0,
+  "sound": true,
+  "math": {
+    "mode": -1,
+    "level": 0,
+    "streak": 2,
+    "solved": 2,
+    "first": 2,
+    "skills": {
+      "Counting": [
+        1,
+        1
+      ],
+      "Addition": [
+        1,
+        1
+      ]
+    },
+    "deck": [
+      2,
+      0,
+      0
+    ]
+  },
+  "reading": {
+    "mode": -1,
+    "level": 0,
+    "streak": 2,
+    "solved": 2,
+    "first": 2,
+    "skills": {
+      "Letter sounds": [
+        1,
+        1
+      ],
+      "Rhymes": [
+        1,
+        1
+      ]
+    },
+    "deck": [
+      2,
+      0,
+      0
+    ]
+  },
+  "garden": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "run": {
+    "id": 1,
+    "step": 4,
+    "caught": [
+      0
+    ],
+    "q": null
+  }
+}
