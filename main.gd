@@ -2,6 +2,8 @@ extends Control
 
 const Adventure = preload("res://core/adventure.gd")
 const Store = preload("res://core/save_store.gd")
+const Explorer = preload("res://core/explorer.gd")
+const PartyPage = preload("res://ui/party.gd")
 const MapPage = preload("res://ui/map.gd")
 const HomePage = preload("res://ui/home.gd")
 const QuestPage = preload("res://ui/quest.gd")
@@ -13,9 +15,14 @@ var model := Adventure.new()
 var store := Store.new()
 var current
 var route := ""
+var route_from := ""
 var last_rescue := 1
 var gift_id := 0
 var pending_id := 1
+var story_id := 0
+var story_from := "guide"
+var story_opener := ""
+var leaf_earned := false
 var trail_mode := 0
 var notice := ""
 var save_pending := false
@@ -32,31 +39,71 @@ func _ready():
 		notice = store.warning
 		go("parents")
 
-func go(dest: String):
-	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		DisplayServer.tts_stop()
+func go(dest: String, focus_name := ""):
+	stop_speech()
 	if is_instance_valid(current):
 		remove_child(current)
 		current.queue_free()
+	route_from = route
 	route = dest
 	match dest:
 		"map": current = MapPage.new()
 		"quest": current = QuestPage.new()
 		"village": current = VillagePage.new()
+		"friends","wardrobe","guide","story": current = PartyPage.new()
 		"parents": current = ParentsPage.new()
 		"meadow","practice":
 			if dest == "meadow":
 				last_rescue = model.data.run.id
+				leaf_earned = false
 			current = MeadowPage.new()
 		_: current = HomePage.new()
 	current.setup(self)
 	add_child(current)
 	current.build()
+	if not focus_name.is_empty():
+		var control: Control = current.get_node_or_null(focus_name)
+		if control != null:
+			control.grab_focus()
 
 func _unhandled_key_input(event):
 	if event.is_action_pressed("ui_cancel") and route != "map":
-		go("map")
+		if not current.dismiss():
+			go("map", "FriendsEntry" if route == "friends" else "")
 		get_viewport().set_input_as_handled()
+
+func open_story(id: int, from: String, opener: String):
+	story_id = id
+	story_from = from
+	story_opener = opener
+	go("story")
+
+func choose_friend(id: int) -> bool:
+	return model.friend_available(id) and save_party({"hero":id})
+
+func choose_mode(mode: String) -> bool:
+	return mode in Explorer.MODES and save_party({"play_mode":mode})
+
+func apply_outfit(draft: Dictionary) -> bool:
+	var outfit := Explorer.decode(draft, model.data)
+	return not outfit.is_empty() and save_party({"appearance":outfit})
+
+func save_party(fields: Dictionary) -> bool:
+	var candidate := model.data.duplicate()
+	candidate.merge(fields,true)
+	if candidate == model.data and not save_pending:
+		return true
+	if not store.store(candidate):
+		return false
+	model.data.merge(fields,true)
+	save_pending = false
+	if notice == SAVE_ERROR:
+		notice = ""
+	return true
+
+func stop_speech():
+	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		DisplayServer.tts_stop()
 
 func save(show_error := true) -> bool:
 	save_pending = not store.store(model.data)

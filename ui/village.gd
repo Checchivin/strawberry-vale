@@ -1,8 +1,8 @@
 extends "res://ui/page.gd"
 
+const WalkHistory = preload("res://core/walk_history.gd")
 const Village = preload("res://core/village.gd")
 const World = preload("res://ui/pebblebrook.tscn")
-const PINE = Color("#255b57")
 const SPEED = 388.0
 const REACH = 66.0
 const MOVE_KEYS = {KEY_LEFT:Vector2.LEFT, KEY_A:Vector2.LEFT,
@@ -16,6 +16,11 @@ var world: Node2D
 var leader: Marker2D
 var leader_pet: Sprite2D
 var speaker: String
+var explorer: Node2D
+var follower: Marker2D
+var follow_pet: Sprite2D
+var history: RefCounted
+var facing := 1
 var points := {}
 var approaches := {}
 var targets := {}
@@ -54,6 +59,8 @@ func build():
 	guide.visible = d.hero != guide_id
 	for region in world.get_node("Obstacles/Walkable").get_children():
 		ground.append(region.get_rect())
+	if d.play_mode == Explorer.EXPLORER:
+		build_party()
 	for marker in world.get_node("Obstacles/Waypoints").get_children():
 		corners.append(marker.position)
 	for point in world.get_node("InteractionPoints").get_children():
@@ -76,6 +83,22 @@ func build():
 		app.save(false)
 	refresh()
 	get_window().focus_exited.connect(cancel_input)
+
+func build_party():
+	leader_pet.hide()
+	leader.get_node("Shadow").hide()
+	explorer = EXPLORER_SCENE.instantiate()
+	explorer.scale = Vector2.ONE * 0.74
+	leader.add_child(explorer)
+	explorer.set_outfit(d.appearance)
+	follower = world.get_node("Actors/Follower")
+	follow_pet = follower.get_node("Pet")
+	set_pet(follow_pet,d.hero)
+	follower.show()
+	history = WalkHistory.new()
+	var staging := follower.position if clear_segment(follower.position,leader.position) else leader.position
+	history.reset(leader.position,staging)
+	follower.position = staging
 
 func set_pet(sprite: Sprite2D, id: int):
 	sprite.region_rect.position = Vector2((id % 3)*512, floori(id / 3.0)*512)
@@ -280,7 +303,10 @@ func interact(id: String):
 			if v.stage == "hang":
 				message = "The jar is ready to shine!"
 	elif id in Village.SITES:
+		var first_lantern: bool = v.lamp.is_empty()
 		changed = Village.hang(v,id)
+		if changed and first_lantern:
+			message = "Lantern Pin unlocked in My Explorer!"
 		sound = 3
 		if stage in ["sign","basket","seeds"]:
 			message = "Fill the jar before you hang the lantern."
@@ -414,8 +440,22 @@ func tick(delta: float):
 				queued = ""
 				interact(action)
 	if old.x != leader.position.x:
-		leader_pet.flip_h = leader.position.x < old.x
-	leader_pet.position.y = -32.0
-	if d.motion and old != leader.position:
-		leader_pet.position.y -= absf(sin(clock*16))*5
+		facing = 1 if leader.position.x > old.x else -1
+	if explorer != null:
+		explorer.animate(clock,old != leader.position,facing,d.motion)
+		history.record(leader.position)
+		var after: Vector2 = history.follow(delta)
+		var previous := follower.position
+		if walkable(after):
+			follower.position = after
+		draw_pet(follow_pet,previous,follower.position)
+	else:
+		draw_pet(leader_pet,old,leader.position)
 	update_keyboard()
+
+func draw_pet(sprite: Sprite2D, before: Vector2, after: Vector2):
+	if not is_equal_approx(before.x,after.x):
+		sprite.flip_h = after.x < before.x
+	sprite.position.y = -32.0
+	if d.motion and not before.is_equal_approx(after):
+		sprite.position.y -= absf(sin(clock*16))*5

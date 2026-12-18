@@ -8,8 +8,13 @@ func build():
 	var next: int = model.next_id()
 	var count: int = model.rescued()
 	heading("Starberry Vale")
-	btn("    Friends   %d/5" % count,28,25,234,60,app.go.bind("friends"),NAVY,23)
-	pet(d.hero,17,12,78)
+	var friends := btn("        Friends   %d/5" % count,28,25,234,60,app.go.bind("friends"),NAVY,23)
+	friends.name = "FriendsEntry"
+	if d.play_mode == Explorer.EXPLORER:
+		explorer_visual(Vector2(51,78),0.36)
+		pet(d.hero,59,32,44)
+	else:
+		pet(d.hero,17,12,78)
 	wallet()
 	btn("",1012,24,65,58,app.go.bind("parents"),NAVY).tooltip_text = "Parent settings"
 	icon("gear",1025,34,38)
@@ -36,7 +41,12 @@ func build():
 			if not active:
 				icon("star",p.x+17,p.y-56,38)
 	box(225,674,830,106)
-	pet(model.leader() if d.hero != next else 0,234,668,105,true)
+	var rescue_friend: int = model.leader() if d.hero != next else 0
+	if d.play_mode == Explorer.EXPLORER:
+		explorer_visual(Vector2(259,770),0.58)
+		pet(rescue_friend,273,704,65)
+	else:
+		pet(rescue_friend,234,668,105,true)
 	var complete: bool = count == 5 and d.run.is_empty()
 	var title: String = "All friends are home!" if complete else "Rescue "+model.FRIENDS[next]
 	label(title,353,684,470,43,31,INK,false,HORIZONTAL_ALIGNMENT_LEFT)

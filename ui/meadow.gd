@@ -1,10 +1,16 @@
 extends "res://ui/page.gd"
 
+const WalkHistory = preload("res://core/walk_history.gd")
 const SPOTS = [Vector2(402,435),Vector2(1020,342),Vector2(803,586)]
 var pos := Vector2(193,553)
 var destination := Vector2.ZERO
 var runner: TextureRect
 var shadow: Panel
+var explorer: Node2D
+var history: RefCounted
+var follow_pos := Vector2.ZERO
+var facing := 1
+var animal_id := 0
 var marks := {}
 var sequence := []
 var tally := 0
@@ -42,9 +48,18 @@ func build():
 		marks[i] = [p,b]
 		if mode == -1:
 			marks[i].append(icon("star",p.x-36,p.y-36,72))
-	shadow = box(0,0,105,21,Color("#10233732"),Color.TRANSPARENT,10)
-	runner = pet(model.leader(),0,0,138)
-	runner.pivot_offset = Vector2(69,69)
+	animal_id = model.leader() if mode == -1 else d.hero
+	if d.play_mode == Explorer.EXPLORER:
+		follow_pos = pos+Vector2(-88,0)
+		history = WalkHistory.new()
+		history.reset(pos,follow_pos)
+		shadow = box(0,0,72,15,Color("#10233746"),Color.TRANSPARENT,9)
+		runner = pet(animal_id,0,0,102)
+		explorer = explorer_visual(pos,0.92)
+	else:
+		shadow = box(0,0,105,21,Color("#10233732"),Color.TRANSPARENT,10)
+		runner = pet(animal_id,0,0,138)
+		runner.pivot_offset = Vector2(69,69)
 	box(183,694,914,75,NAVY,PALE)
 	message = label("",193,701,894,60,25,CREAM)
 	update_message()
@@ -52,7 +67,7 @@ func build():
 
 func update_message():
 	if mode == -1:
-		message.text = "%d / 3     Tap the stars or use the arrow keys." % tally
+		message.text = "%d / 3     Tap stars or use arrows. %s follows you." % [tally,model.FRIENDS[animal_id]] if explorer != null else "%d / 3     Tap the stars or use the arrow keys." % tally
 	elif tally < 3:
 		message.text = "%d / 3     Find the %s    %s" % [tally, "number" if mode == 0 else "letter", sequence[tally]]
 
@@ -63,7 +78,20 @@ func _unhandled_input(e):
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		walk(get_local_mouse_position())
 
-func draw_player(walking: bool):
+func draw_player(walking: bool, delta := 0.0):
+	if explorer != null:
+		explorer.position = pos
+		explorer.animate(clock,walking,facing,d.motion)
+		history.record(pos)
+		var before := follow_pos
+		follow_pos = history.follow(delta)
+		if not is_equal_approx(before.x, follow_pos.x):
+			runner.flip_h = follow_pos.x < before.x
+		runner.position = follow_pos-Vector2(51,92)
+		shadow.position = follow_pos-Vector2(36,6)
+		if d.motion and not follow_pos.is_equal_approx(before):
+			runner.position.y -= absf(sin(clock*12))*6
+		return
 	runner.position = pos-Vector2(69,82)
 	shadow.position = pos+Vector2(-53,35)
 	if d.motion and walking:
@@ -85,8 +113,10 @@ func tick(delta: float):
 		if pos == destination:
 			destination = Vector2.ZERO
 	if old.x != pos.x:
-		runner.flip_h = pos.x < old.x
-	draw_player(pos != old)
+		facing = 1 if pos.x > old.x else -1
+		if explorer == null:
+			runner.flip_h = facing < 0
+	draw_player(pos != old,delta)
 	for i in marks.keys():
 		if pos.distance_to(marks[i][0]) < 58:
 			pickup(i)
@@ -101,8 +131,12 @@ func pickup(i: int):
 			last_miss = i
 			message.text = "Look for    "+sequence[tally]+"    first."
 		return
-	if mode == -1 and not model.collect(i):
-		return
+	if mode == -1:
+		var first_clover: bool = d.run.id == 1 and d.wins[0] == 0
+		if not model.collect(i):
+			return
+		if first_clover and d.wins[0] > 0:
+			app.leaf_earned = true
 	last_miss = -1
 	for j in range(1,marks[i].size()):
 		marks[i][j].queue_free()
@@ -119,7 +153,7 @@ func pickup(i: int):
 		if mode != -1:
 			d.trails[mode] += 1
 			app.save()
-		message.text = "You did it!"
+		message.text = "Clover is free! Leaf Badge unlocked." if mode == -1 and app.leaf_earned else "You did it!"
 		get_tree().create_timer(0.7).timeout.connect(complete)
 
 func complete():

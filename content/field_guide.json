@@ -1,0 +1,44 @@
+[
+  {
+    "id": "pip",
+    "friend": 0,
+    "home": "My garden",
+    "story": ["Pip tucks tiny seeds into the garden soil.", "When the first green leaf pops up, Pip calls everyone over to see it."],
+    "clue": ""
+  },
+  {
+    "id": "clover",
+    "friend": 1,
+    "home": "Pebble Bridge",
+    "story": ["Clover hears little footsteps on Pebble Bridge.", "She leaves a light for the last friend to cross."],
+    "clue": "Look under Pebble Bridge. Clover is waiting by the water."
+  },
+  {
+    "id": "ripple",
+    "friend": 2,
+    "home": "Mushroom Hill",
+    "story": ["Ripple floats a leaf down the brook by Mushroom Hill.", "It slips past three stones and sails right into a puddle."],
+    "clue": "Follow the brook to Mushroom Hill to find Ripple."
+  },
+  {
+    "id": "button",
+    "friend": 3,
+    "home": "Crystal Gate",
+    "story": ["Button finds a mushroom cap beside Crystal Gate.", "He tries it on and takes a bow.", "It stays on, even when he hops!"],
+    "clue": "Try Crystal Gate. Look for Button and his mushroom hat."
+  },
+  {
+    "id": "luna",
+    "friend": 4,
+    "home": "Blossom Tree",
+    "story": ["Luna sits under the Blossom Tree as the sky grows dark.", "She counts the first three stars before a petal lands on her nose."],
+    "clue": "Look among the petals at Blossom Tree to find Luna."
+  },
+  {
+    "id": "sunny",
+    "friend": 5,
+    "home": "Star Tower",
+    "story": ["Sunny climbs the steps of Star Tower just before dawn.", "At the top, Sunny waves to all the sleepy gardens below."],
+    "clue": "Go to Star Tower and look up. Sunny is waiting there."
+  }
+]

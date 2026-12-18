@@ -204,6 +204,22 @@ region_rect = Rect2(0, 0, 512, 512)
 scale = Vector2(0.2, 0.2)
 region_filter_clip_enabled = true
 
+[node name="Follower" type="Marker2D" parent="Actors"]
+position = Vector2(77, 598)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Follower"]
+color = Color(0.15, 0.26, 0.23, 0.30)
+polygon = PackedVector2Array(-36, -1, -30, -7, -17, -10, 17, -10, 30, -7, 36, -1, 30, 5, 17, 8, -17, 8, -30, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Follower"]
+position = Vector2(0, -32)
+texture = ExtResource("7")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+scale = Vector2(0.2, 0.2)
+region_filter_clip_enabled = true
+
 [node name="Leader" type="Marker2D" parent="Actors"]
 position = Vector2(117, 550)
 

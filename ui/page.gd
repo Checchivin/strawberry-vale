@@ -1,4 +1,7 @@
 extends Control
+const Explorer = preload("res://core/explorer.gd")
+const EXPLORER_SCENE = preload("res://ui/explorer_actor.tscn")
+const PINE = Color("#255b57")
 const FONT = preload("res://assets/Nunito_700Bold.ttf")
 const PETS = preload("res://assets/friends.webp")
 const MAP = preload("res://assets/vale.webp")
@@ -26,6 +29,17 @@ func setup(host):
 
 func build():
 	pass
+
+func dismiss() -> bool:
+	return false
+
+func explorer_visual(at: Vector2, zoom: float, outfit: Dictionary = {}):
+	var actor := EXPLORER_SCENE.instantiate()
+	actor.position = at
+	actor.scale = Vector2.ONE*zoom
+	add_child(actor)
+	actor.set_outfit(d.appearance if outfit.is_empty() else outfit)
+	return actor
 
 func tick(_delta: float):
 	pass

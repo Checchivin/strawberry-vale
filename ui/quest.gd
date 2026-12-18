@@ -14,7 +14,11 @@ func build():
 	heading(model.PLACES[r.id])
 	back()
 	total = wallet()
-	pet(model.leader(),265,90,165,true)
+	if d.play_mode == Explorer.EXPLORER:
+		explorer_visual(Vector2(296,238),0.91)
+		pet(model.leader(),333,139,99,true)
+	else:
+		pet(model.leader(),265,90,165,true)
 	box(442,141,396,80,NAVY,PALE,40)
 	for i in 4:
 		var x := 469+i*93

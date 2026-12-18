@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Explorer = preload("res://core/explorer.gd")
 const Village = preload("res://core/village.gd")
 const Adventure = preload("res://core/adventure.gd")
 var slot := "user://vale-v2.json"
@@ -24,7 +25,7 @@ func _ints(a: Array) -> Array:
 
 # Whitelist recognized values. Never interpret user save fields as scripts or resources.
 func decode(x) -> Dictionary:
-	if not x is Dictionary or not _num(x.get("version"),1,3):
+	if not x is Dictionary or not _num(x.get("version"),1,4):
 		return {}
 	if not _list(x.get("wins"),5) or not _list(x.get("garden"),5,-1,9):
 		return {}
@@ -72,6 +73,13 @@ func decode(x) -> Dictionary:
 	if x.version >= 3:
 		d.village = Village.decode(x.get("village"))
 		if d.village.is_empty():
+			return {}
+	if x.version >= 4:
+		if x.get("play_mode") not in Explorer.MODES:
+			return {}
+		d.play_mode = x.play_mode
+		d.appearance = Explorer.decode(x.get("appearance"),d)
+		if d.appearance.is_empty():
 			return {}
 	var r = x.get("run")
 	if (x.version == 1 and r == null) or (x.version >= 2 and r is Dictionary and r.is_empty()):
@@ -122,8 +130,16 @@ func store(d: Dictionary, target := "") -> bool:
 	f.close()
 	if read(tmp).is_empty():
 		return false
+	var previous := ""
 	if FileAccess.file_exists(path):
-		var prev := path+".bak" if not read(path).is_empty() else path+".unreadable-"+str(Time.get_ticks_usec())
-		if DirAccess.rename_absolute(path,prev) != OK:
+		previous = path+".bak" if not read(path).is_empty() else path+".unreadable-"+str(Time.get_ticks_usec())
+		if DirAccess.rename_absolute(path,previous) != OK:
+			DirAccess.remove_absolute(tmp)
 			return false
-	return DirAccess.rename_absolute(tmp,path) == OK
+	if DirAccess.rename_absolute(tmp,path) == OK:
+		return true
+	# A returned failure must not leave a rejected outfit staged for future recovery.
+	DirAccess.remove_absolute(tmp)
+	if not previous.is_empty():
+		DirAccess.rename_absolute(previous,path)
+	return false

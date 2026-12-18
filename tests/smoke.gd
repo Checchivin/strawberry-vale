@@ -59,7 +59,7 @@ func validate_lessons():
 
 func validate_store():
 	var actual := store.read("res://tests/fixtures/browser.json")
-	check(not actual.is_empty() and actual.version == 3 and actual.stars == 5 and actual.run.caught == [0] and actual.math.first == 2,"real browser save transfer")
+	check(not actual.is_empty() and actual.version == 4 and actual.stars == 5 and actual.run.caught == [0] and actual.math.first == 2,"real browser save transfer")
 	var m := Adventure.new()
 	var v1 := m.fresh()
 	v1.version = 1
@@ -67,7 +67,7 @@ func validate_store():
 	v1.erase("motion")
 	v1.erase("village")
 	v1.run = null
-	check(store.decode(v1).version==3,"v1 empty import")
+	check(store.decode(v1).version==4,"v1 empty import")
 	v1.wins = [1,1,0,0,0]
 	v1.hero = 2
 	v1.stars = 16
@@ -169,7 +169,8 @@ func campaign():
 		app.go("friends")
 		inspect()
 		app.current.lead(id)
-		check(m.data.hero==id,"leader")
+		check(m.data.hero==id and app.route=="friends","select leader and keep Friends open")
+		app.go("map")
 		await process_frame
 	check(m.data.math.first==9 and m.data.reading.first==10,"independent help stats")
 	check(m.data.math.level==1 and m.data.reading.level==2,"adaptive levels")

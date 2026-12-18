@@ -20,11 +20,13 @@ Each subject uses its own difficulty setting. Schema v3 saves the active tasks a
 
 **Family exit test** — Find the sign, recover from a wrong basket or overfilled jar, choose a lamp site and find the glow again after quitting. Aim for three to five minutes.
 
-## 0.4 • player identity and collection
+## 0.4 • My Explorer and Field Guide
 
-Introduce an original child explorer with a small choice of hairstyles, skin tones, coats and scarves. Use editable layered art with idle and walk animations. A rescued animal can follow the explorer, with a toggle for playing directly as the animal. Add a field guide with one illustrated page and a short narrated story per friend. Let play unlock accessories permanently. Keep all cosmetics independent of accuracy.
+Friends now shows the party, a wardrobe and the Field Guide. Animal mode is the default. Explorer mode uses the same layered explorer rig in Friends, the wardrobe, Pebblebrook and the meadow. The selected companion follows along the traveled path through bends and across the bridge. Garden can still change the selected friend.
 
-**Exit test** — Change appearance and companion, complete a quest, reload and verify the chosen outfit, leader and unlocked pages. Test readability against every background.
+Pip’s story is available on the first visit. Each rescue opens the corresponding guide page and adds a shortcut on the rescue result. Rescuing Clover earns the Leaf Badge. Hanging the first village lantern earns the Lantern Pin. Older saves receive both rewards when their recorded progress qualifies. Save schema v4 keeps the mode and outfit alongside the existing friend, rescue and village fields.
+
+**Family exit test** — Dress an explorer, choose Pip, cross the bridge together, rescue Clover and open her story. Restart and find the same outfit, chosen friend and village lantern. Switch to animal mode from Friends.
 
 ## 0.5 • learning and family tools
 
