@@ -103,7 +103,7 @@ func heading(text: String,y := 18):
 
 func btn(text: String,x,y,w,h,fn: Callable,fill := TEAL,px := 26) -> Button:
 	var b := Button.new()
-	var dark := fill.get_luminance() < 0.37
+	var dark := fill.srgb_to_linear().get_luminance() < 0.21
 	var border := PALE if fill == NAVY else fill.darkened(0.39)
 	var ink := CREAM if dark else INK
 	b.add_theme_font_override("font",FONT)

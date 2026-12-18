@@ -1,6 +1,7 @@
 extends "res://ui/page.gd"
 
 var q: Dictionary
+var token: Dictionary
 var choices: Array[Button]
 var locked := false
 var feedback: Label
@@ -10,6 +11,7 @@ var total: Label
 func build():
 	q = model.question()
 	var r: Dictionary = d.run
+	token = r.task
 	backdrop(false,0.39)
 	heading(model.PLACES[r.id])
 	back()
@@ -32,7 +34,7 @@ func build():
 	var math: bool = q.subject == "math"
 	box(170,287,49,49,TEAL,TEAL,14)
 	icon("math" if math else "book",179,296,31)
-	label(q.type,235,285,406,52,24,TEAL,false,HORIZONTAL_ALIGNMENT_LEFT)
+	label(model.Catalogue.SKILLS[token.skill][0],235,285,406,52,24,TEAL,false,HORIZONTAL_ALIGNMENT_LEFT)
 	btn("Listen",926,286,176,54,listen,NAVY,23)
 	if math:
 		label(q.title,195,342,890,54,35)
@@ -46,22 +48,30 @@ func build():
 		label(q.title,177,472,924,78,30,TEAL,true)
 	for i in 3:
 		var word: String = q.options[i]
-		var b := btn(word,179+312*i,564,298,90,answer.bind(i),TEAL,35 if word.length()<11 else 26)
+		var px := 35 if word.length() < 11 else 26
+		while FONT.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > 270:
+			px -= 1
+		var b := btn(word,179+312*i,564,298,90,answer.bind(i),TEAL,px)
 		b.disabled = i in r.misses
 		choices.append(b)
-	feedback = label(q.hint if r.helped else "Choose an answer.",177,673,731,77,24,INK,true)
-	btn("Hint",926,682,176,56,hint,GOLD,23)
+	var guidance := "Choose an answer."
+	if token.get("aid",false):
+		guidance = "Count the objects, then check the choices." if math and q.marks > 0 else "Work through one part at a time."
+	feedback = label(q.hint if r.hinted or r.wrong else guidance,177,673,731,77,24,INK,true)
+	btn("Hint",926,682,176,56,hint,GOLD,23).name = "QuestHint"
 
 func stars():
 	var width := mini(64,868/int(q.marks))
-	var y := 430 if q.type == "Counting" else 482
+	var y := 430 if token.skill == "count" else 482
 	for i in q.marks:
 		var x: int = 640 - width*q.marks/2 + i*width
-		if q.type == "Counting":
+		if token.skill == "count":
 			var b := btn("",x+1,y,width-2,width-2,count_star.bind(i),Color("#f9eac2"))
 			b.tooltip_text = "Mark a star"
 		var mark := icon("star",x+3,y+3,width-6)
 		counted[i] = mark
+		if i in d.run.marked:
+			mark.modulate = Color("#6ac9a7")
 		if q.split > 0 and i >= q.split:
 			mark.modulate = Color("#ff9c9c")
 		if i >= q.marks-q.cross:
@@ -71,29 +81,38 @@ func stars():
 func count_star(i: int):
 	if locked:
 		return
-	var p: TextureRect = counted[i]
-	p.modulate = Color.WHITE if p.modulate != Color.WHITE else Color("#6ac9a7")
+	if not model.adjust(false,token,"mark",i):
+		return
+	counted[i].modulate = Color("#6ac9a7") if i in d.run.marked else Color.WHITE
+	app.save()
 	app.chime(0)
 
 func hint():
 	if locked:
 		return
-	d.run.helped = true
+	model.hint(false,token)
 	feedback.text = q.hint
 	app.save()
 
 func listen():
 	var phrase: String = q.title+" "+q.line if q.subject == "math" else q.line+". "+q.title
 	phrase = phrase.replace("___"," blank ").replace("−"," minus ").replace("+"," plus ").replace("="," equals ")
-	if not app.speak(phrase+". Choices. "+". ".join(q.options)+". "+(q.hint if d.run.get("helped",false) else "")):
-		feedback.text = "No English voice found on this device."
+	var decoding: bool = q.get("silent",token.skill in ["initial","rhyme"])
+	if decoding:
+		phrase = q.line if token.skill == "blend" else q.title
+	else:
+		phrase += ". Choices. "+" . ".join(q.options)
+	if not app.speak(phrase):
+		feedback.text = "Read the question on screen. No English voice is available."
 
 func answer(i: int):
 	if locked or choices[i].disabled:
 		return
-	var correct: bool = model.answer(i)
+	var result: int = model.submit(false,token,i)
+	if result < 0:
+		return
 	app.save()
-	if not correct:
+	if result == 0:
 		choices[i].disabled = true
 		feedback.text = "Try again. "+q.hint
 		app.chime(2)

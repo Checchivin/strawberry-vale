@@ -231,7 +231,7 @@ func rescue():
 	await click(Vector2(320+312*wrong,605))
 	await click(Vector2(1012,708))
 	var run_snapshot: Dictionary = app.model.data.run.duplicate(true)
-	check(run_snapshot.helped and run_snapshot.misses == [wrong],"pause after a real miss and Hint")
+	check(run_snapshot.hinted and run_snapshot.wrong and run_snapshot.misses == [wrong],"pause after a real miss and Hint")
 	await key(KEY_ESCAPE)
 	await button("FriendsEntry")
 	await button("MyExplorer")

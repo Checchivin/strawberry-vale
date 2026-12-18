@@ -16,7 +16,9 @@ func build():
 	else:
 		pet(d.hero,17,12,78)
 	wallet()
-	btn("",1012,24,65,58,app.go.bind("parents"),NAVY).tooltip_text = "Parent settings"
+	var parent := btn("",1012,24,65,58,app.go.bind("parents"),NAVY)
+	parent.tooltip_text = "Parent settings"
+	parent.name = "ParentsEntry"
 	icon("gear",1025,34,38)
 	# Fairy lights follow the painted path to the first rescue.
 	for v in [Vector2(345,643),Vector2(390,649),Vector2(433,641),Vector2(477,626),Vector2(513,608)]:
@@ -56,10 +58,10 @@ func build():
 	elif not d.run.is_empty():
 		msg = "Catch the last stars!" if d.run.step == 4 else "%d of 4 lights found." % d.run.step
 	status = label(msg,353,727,465,40,21,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
-	btn(("Replay" if complete else "Play") if d.run.is_empty() else "Resume",829,691,202,70,site.bind(next),GOLD,31)
+	btn(("Replay" if complete else "Play") if d.run.is_empty() else "Resume",829,691,202,70,site.bind(next),GOLD,31).name = "PlayEntry"
 	btn("Garden",26,693,178,70,app.go.bind("garden"),NAVY)
 	btn("Village",1077,601,177,64,app.go.bind("village"),GOLD,27)
-	btn("Trails",1077,693,177,70,app.go.bind("trails"),NAVY)
+	btn("Trails",1077,693,177,70,app.go.bind("trails"),NAVY).name = "TrailsEntry"
 
 func site(id: int):
 	if id == 0:

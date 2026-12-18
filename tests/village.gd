@@ -140,13 +140,14 @@ func finish(v: Dictionary, relocate_to_bridge: bool):
 
 func migration_and_validation():
 	var data := store.read("res://tests/fixtures/browser.json")
-	check(data.version == 4 and data.run.caught == [0] and data.village == Village.fresh(), "synthetic browser v1 migration")
+	check(data.version == 5 and data.run.caught == [0] and data.village == Village.fresh(), "synthetic browser v1 migration")
 	var model := Adventure.new()
 	var v2 = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/godot-v2.json"))
 	model.data = store.decode(v2)
 	var question := model.question()
-	check(model.data.version == 4 and model.data.village == Village.fresh(), "Godot v2 migration")
-	check(model.data.run == {"id":2,"step":1,"caught":[],"level":1,"roll":1729,"helped":true,"misses":[]}
+	check(model.data.version == 5 and model.data.village == Village.fresh(), "Godot v2 migration")
+	check(model.data.run.task == {"v":0,"skill":"story","subject":"reading","band":1,"index":1,"seed":1729}
+		and model.data.run.hinted and not model.data.run.wrong and model.data.run.misses.is_empty()
 		and model.data.reading.deck == [2,1,0] and question.level == 1, "v2 keeps pending question inputs")
 	check(model.data.motion == false and model.data.trails == [3,2], "v2 motion and trails")
 	restart(model,"v2 pending after upgrade")
@@ -166,7 +167,7 @@ func migration_and_validation():
 	invalid = model.data.duplicate(true)
 	invalid.village.stage = "lit"
 	invalid.village.lamp = "bridge"
-	check(not store.store(invalid) and store.read(store.slot).version == 4, "temporary validation preserves previous main slot")
+	check(not store.store(invalid) and store.read(store.slot).version == 5, "temporary validation preserves previous main slot")
 	clean(store.slot)
 
 func resume_rescue(meadow: bool):
@@ -174,12 +175,12 @@ func resume_rescue(meadow: bool):
 	model.begin(1)
 	var q := model.question()
 	var answer: int = q.options.find(q.answer)
-	model.answer((answer+1)%3)
-	model.data.run.helped = true
+	model.submit(false,model.data.run.task,(answer+1)%3)
+	model.hint(false,model.data.run.task)
 	if meadow:
 		while model.data.run.step < 4:
 			q = model.question()
-			model.answer(q.options.find(q.answer))
+			model.submit(false,model.data.run.task,q.options.find(q.answer))
 		model.collect(1)
 	var paused: Dictionary = model.data.duplicate(true)
 	paused.erase("village")
@@ -193,7 +194,7 @@ func resume_rescue(meadow: bool):
 	if not meadow:
 		while model.data.run.step < 4:
 			q = model.question()
-			model.answer(q.options.find(q.answer))
+			model.submit(false,model.data.run.task,q.options.find(q.answer))
 	for i in 3:
 		model.collect(i)
 	check(model.data.wins == [1,0,0,0,0] and model.data.stars == 7, "rescue still awards seven stars")

@@ -2,6 +2,8 @@ extends RefCounted
 
 const Explorer = preload("res://core/explorer.gd")
 const Village = preload("res://core/village.gd")
+const Learning = preload("res://core/learning.gd")
+const Catalogue = preload("res://core/catalogue.gd")
 const Lessons = preload("res://core/lessons.gd")
 const FRIENDS = ["Pip","Clover","Ripple","Button","Luna","Sunny"]
 const PLACES = ["My garden","Pebble Bridge","Mushroom Hill","Crystal Gate","Blossom Tree","Star Tower"]
@@ -17,14 +19,15 @@ const MESSAGES = [
 const WORDS = ["sun","cat","log","hat","fox","bee","run","map","dog","pig","fin","red"]
 var lessons := Lessons.new()
 var data := fresh()
+var rng := RandomNumberGenerator.new()
 
 func _subject() -> Dictionary:
-	return {"mode":-1, "level":0, "streak":0, "solved":0, "first":0, "deck":[0,0,0], "skills":{}}
+	return {"mode":-1, "level":0, "solved":0, "first":0, "deck":[0,0,0], "skills":{}}
 
 func fresh() -> Dictionary:
-	return {"version":4, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
+	return {"version":5, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
 		"math":_subject(), "reading":_subject(), "sound":true, "run":{}, "trails":[0,0], "motion":true,
-		"village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
+		"learning":Learning.fresh(), "village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
 
 func rescued() -> int:
 	return 5-data.wins.count(0)
@@ -50,54 +53,149 @@ func prepare():
 	var r: Dictionary = data.run
 	if r.is_empty() or r.step == 4:
 		return
-	var who := "math" if r.step % 2 == 0 else "reading"
-	var stats: Dictionary = data[who]
-	r.level = stats.level if stats.mode == -1 else stats.mode
-	r.roll = randi_range(1,2147483646)
-	r.helped = false
-	r.misses = []
+	var subject := "math" if r.step % 2 == 0 else "reading"
+	var subject_index: int = r.step % 2
+	var id := Learning.select(data,subject)
+	var s := Learning.state(data,id)
+	data.learning.cursor[subject_index] += 1
+	s.last = data.learning.cursor[subject_index]
+	r.task = Learning.recipe(data,id,Learning.RESCUE,s.items,next_seed())
+	s.items += 1
+	r.merge(item_state(),true)
 
-func question() -> Dictionary:
-	var r: Dictionary = data.run
-	if r.is_empty() or r.step >= 4:
+func next_seed() -> int:
+	return rng.randi_range(1,2147483646)
+
+static func item_state() -> Dictionary:
+	return {"hinted":false,"misses":[],"wrong":false,"moved":0,"bundle":false,"tiles":[],"evidence":-1,"marked":[]}
+
+func active(practicing := false) -> Dictionary:
+	return data.learning.practice if practicing else data.run
+
+func question(practicing := false) -> Dictionary:
+	var r := active(practicing)
+	if not r.has("task"):
 		return {}
-	var who := "math" if r.step % 2 == 0 else "reading"
-	return lessons.make(who,r.level,data[who].deck[r.level],r.roll)
+	return lessons.from_recipe(r.task)
 
-func answer(choice: int) -> bool:
-	var r: Dictionary = data.run
-	var q := question()
-	if q.is_empty() or choice < 0 or choice > 2:
+func start_practice(id := "") -> bool:
+	if id.is_empty():
+		var saved_focus: String = data.learning.focus
+		if not saved_focus.is_empty() and not Learning.eligible(data,saved_focus):
+			return false
+		id = saved_focus
+	var r: Dictionary = data.learning.practice
+	if not r.is_empty() and r.has("task") and (id.is_empty() or r.skill == id):
+		return true
+	var cursor: int = data.learning.practice_cursor
+	if id.is_empty():
+		var pool := Catalogue.ids("math",data.math.mode)+Catalogue.ids("reading",data.reading.mode)
+		id = pool[cursor%pool.size()]
+	if not Learning.eligible(data,id):
 		return false
-	if q.options[choice] != q.answer:
-		if not r.misses.has(choice):
-			r.misses.append(choice)
-		r.helped = true
-		return false
-	var s: Dictionary = data[q.subject]
-	if not s.skills.has(q.type):
-		s.skills[q.type] = [0,0]
-	s.solved += 1
-	s.deck[q.level] += 1
-	s.skills[q.type][1] += 1
-	if not r.helped:
-		s.first += 1
-		s.skills[q.type][0] += 1
-	if s.mode == -1 and s.level == q.level:
-		s.streak = 0 if r.helped else s.streak+1
-		if s.streak == 5:
-			s.level = mini(s.level+1,2)
-			s.streak = 0
-		if r.misses.size() == 2:
-			s.level = maxi(0,s.level-1)
-	r.step += 1
-	data.stars += 1
-	if r.step == 4:
-		for key in ["level","roll","misses","helped"]:
-			r.erase(key)
-	else:
-		prepare()
+	var first := cursor*3
+	var tasks := []
+	for i in 3:
+		tasks.append(Learning.recipe(data,id,Learning.PRACTICE,first+i,next_seed()))
+	data.learning.practice_cursor += 1
+	data.learning.practice = {"skill":id,"companion":data.hero,"tasks":tasks,"step":0,"results":[],"task":tasks[0]}
+	data.learning.practice.merge(item_state())
 	return true
+
+func hint(practicing: bool, token: Dictionary) -> bool:
+	var r := active(practicing)
+	if not _current(r,token):
+		return false
+	r.hinted = true
+	return true
+
+func _current(r: Dictionary, token: Dictionary) -> bool:
+	return r.has("task") and is_same(r.task,token)
+
+func adjust(practicing: bool, token: Dictionary, action: String, value := 0) -> bool:
+	var r := active(practicing)
+	if not _current(r,token):
+		return false
+	var q := question(practicing)
+	match action:
+		"mark":
+			if token.skill != "count" or q.has("counter") or value < 0 or value >= q.marks:
+				return false
+			if value in r.marked:
+				r.marked.erase(value)
+			else:
+				r.marked.append(value)
+		"berry":
+			if not q.has("counter") or absi(value) != 1:
+				return false
+			r.moved = clampi(r.moved+value,0,q.counter.max)
+		"bundle":
+			if not q.has("counter") or not q.counter.bundle:
+				return false
+			r.bundle = not r.bundle
+		"tile":
+			if not q.has("tiles") or value < 0 or value >= q.tiles.size() or value in r.tiles or r.tiles.size() >= q.solution.size():
+				return false
+			r.tiles.append(value)
+		"undo":
+			if not q.has("tiles") or r.tiles.is_empty():
+				return false
+			r.tiles.pop_back()
+		"evidence":
+			if not q.has("evidence") or value not in [0,1]:
+				return false
+			r.evidence = value
+		_:
+			return false
+	return true
+
+# -1 ignores stale/repeated/unsupported input, 0 means retry, 1 completion.
+func submit(practicing: bool, token: Dictionary, choice := -1) -> int:
+	var r := active(practicing)
+	if not _current(r,token):
+		return -1
+	var q := question(practicing)
+	var direct: bool = q.has("tiles") or (q.has("counter") and q.counter.direct)
+	if (direct and choice != -1) or (not direct and (choice < 0 or choice > 2 or choice in r.misses)):
+		return -1
+	var ready := true
+	if q.has("counter"):
+		ready = r.moved == q.counter.goal and r.bundle == q.counter.bundle
+	elif q.has("tiles"):
+		ready = r.tiles.map(func(i): return q.tiles[i]) == q.solution
+	elif q.has("evidence"):
+		ready = r.evidence == q.evidence_answer
+	if not ready or (not direct and q.options[choice] != q.answer):
+		if not direct and q.options[choice] != q.answer:
+			r.misses.append(choice)
+		r.wrong = true
+		return 0
+	var outcome := Learning.RETRY if r.wrong else (Learning.PROMPTED if r.hinted else Learning.INDEPENDENT)
+	Learning.record(data,token,outcome,r.hinted,Learning.PRACTICE if practicing else Learning.RESCUE)
+	r.step += 1
+	if practicing:
+		r.results.append([outcome,r.hinted])
+	else:
+		var s: Dictionary = data[q.subject]
+		if not s.skills.has(token.skill):
+			s.skills[token.skill] = [0,0]
+		s.solved += 1
+		s.skills[token.skill][1] += 1
+		if outcome == Learning.INDEPENDENT:
+			s.first += 1
+			s.skills[token.skill][0] += 1
+		if token.v == 0:
+			s.deck[q.level] += 1
+		data.stars += 1
+	for key in item_state():
+		r.erase(key)
+	r.erase("task")
+	if practicing and r.step < 3:
+		r.task = r.tasks[r.step]
+		r.merge(item_state())
+	elif not practicing and r.step < 4:
+		prepare()
+	return 1
 
 func collect(which: int) -> bool:
 	var r: Dictionary = data.run

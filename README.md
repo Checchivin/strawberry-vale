@@ -1,4 +1,4 @@
-# Starberry Vale 0.4.0
+# Starberry Vale 0.5.0
 
 A family learning adventure in Godot 4. Pip and five friends explore a valley where numbers and words bring back the stars. This is the editable Godot project. The original browser game remains a separate edition. There are no accounts, purchases, ads, analytics or external dependencies in the game.
 
@@ -16,9 +16,9 @@ This archive contains the project source. You can run it directly from the edito
 
 Open the original game in the same browser and file location where you played. Select the gear and **Save a copy**. In Godot, run the project, click the gear, choose **Import save**, select that JSON and review the star total before confirming. Import replaces the active Godot profile. Use **Export save** first if you want to keep an existing Godot profile too.
 
-Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. It generates a fresh unfinished question on transfer. Godot saves preserve the pending question, answer order, hint and wrong choices. Version 0.4 writes schema v4 to the existing `user://vale-v2.json` slot. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
+Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.5 writes schema v5 to the existing `user://vale-v2.json` slot. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
 
-The companion ID, play mode and outfit are saved separately. The Leaf Badge and Lantern Pin unlock directly from rescue and village progress. Validated temporary files and backups protect the last working profile. If an outfit write fails, **Retry** keeps the draft available and **Cancel** discards it. If a village save fails, use **Retry save**. A browser never receives updates from Godot.
+The companion ID, play mode and outfit are saved separately. The Leaf Badge and Lantern Pin unlock directly from rescue and village progress. Validated temporary files and backups protect the last working profile. If an outfit write fails, **Retry** keeps the draft available and **Cancel** discards it. If a progress or village write fails, use **Retry save**. A browser never receives updates from Godot.
 
 ## For families
 
@@ -33,17 +33,37 @@ The companion ID, play mode and outfit are saved separately. The Leaf Badge and 
 - A rescue has two math and two reading prompts. Click an answer or use 1, 2 or 3. **Hint** offers help. A missed choice costs nothing. **Listen** uses a system English voice when one is available. The sound control affects musical cues separately.
 - In the meadow click a star or use the arrow keys. No timer. Each question and star is worth one point. At 35 stars the garden glows. Choose a gift after each rescue and visit **Garden** to change it. **Friends** lets any rescued companion lead or follow.
 - Click **Map** or press Escape to leave a rescue. **Resume** continues it. Choosing a different unlocked rescue asks before replacing the unfinished one.
-- **Trails** lets your child walk through three numbers or spell a short word. Completed trails have their own counts and leave any paused rescue in place. A partially played practice trail restarts when you leave.
-- On the parent screen, click a subject's level to cycle through Auto and three fixed options. Getting started uses numbers through 5, initial letters and rhymes. Growing covers numbers through 10, missing words and short passages. Exploring uses numbers through 20, missing addends, and inference. For an early reader try fixed Getting started for reading and Auto for math.
-- Auto raises a subject after five consecutive unaided answers and lowers it after two different misses on one question. The report counts questions solved without hints or retries over all completed questions. Listening is allowed. Scores are practice observations. The parent screen has no PIN.
+- **Trails** has the existing number and word trails and **Practice with Pip**. Try three short activities with your selected companion. Move berries, group ten stars, arrange letters and phrases, or choose the relevant sentence in a story. Use Tab and Enter, a pointer, or tap. Check as many times as needed. **Map** leaves the round and **Resume practice** picks it back up. A partially played number or word trail still restarts when you leave.
+- **Parent settings** offers separate Auto and three fixed levels for math and reading. Fixed levels apply to new tasks and keep paused work intact. **Skill details** shows each skill’s recent sample and where it came from, alongside lifetime rescue counts. Select one **Focus** and **Start 3 activities**, or choose **Focus off**. With Off, Trails rotates through skills eligible at the current levels. If a fixed level excludes the selected focus, Skill details shows the available alternatives. Pebblebrook has its own progress and assistance summary.
+- **Independent** means a correct first submission without Hint. **With a hint** means Hint preceded a correct first submission. **After a retry** means there was a wrong submission, even if Hint was also used. Listen, navigation and moving pieces before checking do not count as help. Recent results use rescue and Pip activities. Pip practice leaves rescue stars, friends, rewards and lifetime rescue counts intact.
+
+## How Auto chooses activities
+
+Each skill starts in its first eligible band and retains up to eight completions. With a full window at the current band, four independent results in the last five raise the skill one band. Two assisted results in the last three step it down one eligible band, or offer extra guidance at the first band. A strong window at that first band removes extra guidance before another window can raise the band. A change starts a fresh evidence window. Fixed-level and legacy tasks appear in the report and stay outside Auto decisions. Some three-item rounds already in progress will finish at the band where they started. These thresholds are game tuning for choosing the next activity.
+
+Rescues alternate math and reading and ordinarily pick the eligible skill that has waited longest. One in six selection slots can prioritize a skill with recent help and another can review a recently independent skill. Under Auto, a prerequisite gets an introduction before its dependent skill enters rotation. An introduction or recorded activity is enough to count, and fixed settings can introduce a skill whose prerequisite is from another band. Rescues and village progression have no accuracy gates. Pebblebrook retains its original Auto band until it has evidence on at least three skills in that subject and a tuning change occurs. It then uses the lower median of the observed bands for new village tasks. The village band never writes back to individual skills.
+
+## Reading content and adult review
+
+`content/reading.json` retains the original 60 entries in their shipped order. The twelve entries under the legacy key **Letter sounds** are all printed initial-letter matching. Their prompts are **sun, moon, pig, fish, cat, dog, log, hat, red, bat, top, nest**, in that order. New letter recognition matches upper and lower case. New short-vowel blending uses written words and tiles. Story comprehension can use optional offline narration or the same story on screen. Listen reads instructions or clues without reading out decoding answers. Assessed spoken phonics is outside the rotation until local clips are verified. No available system voice is required to play.
+
+The rows in `content/practice_reading.json` are original draft material awaiting adult review. Letter rows contain the uppercase letter, its lowercase match and two distractors. Blending rows contain a clue, a short word and two distractors. Sentence rows have three ordered pieces. Story rows contain a two-sentence passage, a question, the answer, two distractors and a unique evidence phrase. The catalogue defines IDs, bands, prerequisites, sources, feedback and response styles. Keep existing source rows and recipe semantics stable for pending saves, and add a recipe version when necessary to preserve their behavior.
+
+Adult review checklist:
+
+- Read each item in both modes and check that the vocabulary, spelling, punctuation and prompt suit a beginning reader.
+- Solve it aloud, then through the visual route. Verify that exactly one answer or arrangement fits and that the selected evidence supports it.
+- Try the distractors and Hint. Look for accidental alternative words, clues that depend on local knowledge, and any narration that gives away a decoding response.
+- Try it with a child and mark the item reviewed only after resolving any ambiguous wording or interactions.
 
 ## Project layout
 
 | Location | Responsibility |
 | --- | --- |
 | main.tscn and main.gd | Startup, routes, audio, speech and save actions |
-| core/adventure.gd | Rescue progression, rewards, adaptive rules, practice sequences |
-| core/lessons.gd and content/reading.json | Math generators and 60 authored reading prompts |
+| core/adventure.gd | Rescue progression, rewards, interaction state and isolated practice sessions |
+| core/catalogue.gd and core/learning.gd | Skill definitions, rotation, recent evidence and Auto bands |
+| core/lessons.gd and content/ | Versioned task generation, original reading deck and new practice items |
 | core/explorer.gd and core/field_guide.gd | Allowed outfits, milestone unlocks and guide content checks |
 | content/field_guide.json | Six friend stories and rescue-location clues |
 | ui/party.gd and ui/explorer_actor.tscn | Friends, wardrobe, guide pages and shared explorer rig |
@@ -52,7 +72,7 @@ The companion ID, play mode and outfit are saved separately. The Leaf Badge and 
 | ui/pebblebrook.tscn and ui/village.gd | Editable village scene, walking, interaction and HUD |
 | core/save_store.gd | Schema validation, browser transfer, recovery and backup |
 | ui/page.gd | Shared Godot controls, pet atlas, typography and motion |
-| ui/map.gd, quest.gd, meadow.gd, home.gd, parents.gd | Playable screens |
+| ui/map.gd, quest.gd, meadow.gd, home.gd, parents.gd, focused_practice.gd | Adventure screens, parent report and Pip practice |
 | tests/ | Godot regression tests and sample browser save |
 | docs/ | Roadmap and next Codex task |
 
@@ -75,17 +95,19 @@ rsync -a --exclude .git --exclude .godot ./ "$isolated/project/"
   godot --headless --script tests/village_controls.gd
   godot --headless --script tests/explorer.gd
   godot --headless --script tests/explorer_controls.gd
+  godot --headless --script tests/learning.gd
+  godot --headless --script tests/learning_controls.gd
 )
 ```
 
-The rescue and village suites cover existing quests, saves and input. `tests/explorer.gd` covers every outfit combination, migration, guide entries, follower history and save continuity. `tests/explorer_controls.gd` drives Friends, Escape and keyboard focus, an outfit retry, Pebblebrook, a complete Clover rescue and both trails. In the isolated project, run `godot --script tests/explorer_controls.gd -- /absolute/path/to/existing/output-folder` to capture both window sizes during the graphical input test. The village-only suite also supports a screenshot folder.
+The rescue and village suites cover existing quests, saves and input. `tests/explorer.gd` covers every outfit combination, migration, guide entries, follower history and save continuity. `tests/explorer_controls.gd` drives Friends, Escape and keyboard focus, an outfit retry, Pebblebrook, a complete Clover rescue and both trails. In the isolated project, run `godot --script tests/explorer_controls.gd -- /absolute/path/to/existing/output-folder` to capture both window sizes during the graphical input test. The village-only suite also supports a screenshot folder. `tests/learning.gd` exercises deterministic selection, response styles, assistance windows, v4 snapshots, v5 validation and storage. Run `godot --script tests/learning_controls.gd -- /absolute/path/to/existing/output-folder` in a fresh isolated project to drive the report and practice with both input methods and capture 1280×800 and 960×600 windows.
 
 ## Five-minute family playtest
 
-1. Open **Friends**, choose **My Explorer**, change one feature, and press **Done**. Choose **Play as my explorer** with Pip. Ask your child to point to who they control and who follows.
-2. Visit **Village** and walk across the bridge. Look for Pip following along the bridge. If you have a lantern, have your child find its glow. You can start with a test profile that has a lamp and a rescue ready to resume.
-3. Finish Clover’s rescue and choose **Field Guide** on the result. Your child should find Clover’s story and still be able to return for her gift. Look for the Leaf Badge in My Explorer.
-4. Restart. Check that the outfit, chosen friend and village lantern are recognizable. Ask your child to switch to **Play as my friend** and return to the village.
+1. Start a rescue. Make a wrong choice and try **Hint**, then leave it on that question and go to the map.
+2. In **Parent settings → Skill details**, select **Subtraction → Start 3 activities**. Give Clover some berries and count what remains. Use **Listen** once, then try **Hint** or a retry on another item. Try leaving and resuming after moving a berry.
+3. Read the round ending together. Check the subtraction row for the sample count, help categories and Pip practice source. Turn **Focus off** and check both subject level settings.
+4. Return to the map and choose **Resume**. Check the same prompt, choices and visible help. Finish the rescue when ready. Ask the child to show what they counted, and ask the adult whether they could decide what to practice next.
 
 ## Open-source use
 

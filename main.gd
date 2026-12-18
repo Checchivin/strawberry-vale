@@ -10,6 +10,7 @@ const QuestPage = preload("res://ui/quest.gd")
 const MeadowPage = preload("res://ui/meadow.gd")
 const VillagePage = preload("res://ui/village.gd")
 const SAVE_ERROR = "Saving failed. Try again or export a copy from Parent settings."
+const FocusedPractice = preload("res://ui/focused_practice.gd")
 const ParentsPage = preload("res://ui/parents.gd")
 var model := Adventure.new()
 var store := Store.new()
@@ -24,10 +25,12 @@ var story_from := "guide"
 var story_opener := ""
 var leaf_earned := false
 var trail_mode := 0
+var skill_page := 0
 var notice := ""
 var save_pending := false
 var player := AudioStreamPlayer.new()
 var melodies := []
+@onready var speech_available := DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH)
 
 func _ready():
 	model.data = store.restore()
@@ -51,7 +54,8 @@ func go(dest: String, focus_name := ""):
 		"quest": current = QuestPage.new()
 		"village": current = VillagePage.new()
 		"friends","wardrobe","guide","story": current = PartyPage.new()
-		"parents": current = ParentsPage.new()
+		"parents","skills": current = ParentsPage.new()
+		"focused_practice": current = FocusedPractice.new()
 		"meadow","practice":
 			if dest == "meadow":
 				last_rescue = model.data.run.id
@@ -61,6 +65,8 @@ func go(dest: String, focus_name := ""):
 	current.setup(self)
 	add_child(current)
 	current.build()
+	if save_pending and route != "village":
+		show_save_error()
 	if not focus_name.is_empty():
 		var control: Control = current.get_node_or_null(focus_name)
 		if control != null:
@@ -105,25 +111,33 @@ func stop_speech():
 	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		DisplayServer.tts_stop()
 
+func show_save_error():
+	if current.has_node("SaveError"):
+		return
+	var error: Label = current.label("Saving failed. Your progress is still open.",235,78,810,33,21,Color.WHITE)
+	error.name = "SaveError"
+	error.add_theme_constant_override("outline_size",9)
+	error.add_theme_color_override("font_outline_color",Color.DARK_RED)
+	current.btn("Retry save",1068,85,183,44,save,Color("#19374b"),20).name = "RetryProgressSave"
+
 func save(show_error := true) -> bool:
 	save_pending = not store.store(model.data)
 	if save_pending:
 		notice = SAVE_ERROR
 		if show_error:
-			var error: Label = current.get_node_or_null("SaveError")
-			if error == null:
-				error = current.label(notice,160,78,960,36,21,Color.WHITE)
-				error.name = "SaveError"
-				error.add_theme_constant_override("outline_size",9)
-				error.add_theme_color_override("font_outline_color",Color.DARK_RED)
+			show_save_error()
 	elif notice == SAVE_ERROR:
 		notice = ""
-	if not save_pending and current.has_node("SaveError"):
-		current.get_node("SaveError").queue_free()
+	if not save_pending:
+		for name in ["SaveError","RetryProgressSave"]:
+			var control: Control = current.get_node_or_null(name)
+			if control != null:
+				current.remove_child(control)
+				control.queue_free()
 	return not save_pending
 
 func speak(words: String) -> bool:
-	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+	if not speech_available:
 		return false
 	var voices := DisplayServer.tts_get_voices_for_language("en")
 	if voices.is_empty():

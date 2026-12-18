@@ -28,13 +28,15 @@ Pip’s story is available on the first visit. Each rescue opens the correspondi
 
 **Family exit test** — Dress an explorer, choose Pip, cross the bridge together, rescue Clover and open her story. Restart and find the same outfit, chosen friend and village lantern. Switch to animal mode from Friends.
 
-## 0.5 • learning and family tools
+## 0.5 • Adaptive practice and family tools
 
-Give each skill a stable ID, prerequisites, eligible levels, distractor rules, guided feedback and at least two different styles of interaction. Start with early reading and number sense. Separate letter recognition from spoken phonics. Add short-vowel blending, number bonds to ten, composing teen numbers, listening comprehension and simple sentences. Preserve manual levels.
+The validated catalogue covers the original math and reading types and adds number bonds to ten, teen-number composition, letter recognition, visual short-vowel blending, simple sentences and two-sentence comprehension. Rescue choices and hands-on Pip activities use the same skills. Spoken phonics awaits verified local clips. The new reading rows are marked as awaiting adult review in the README.
 
-Replace subject-wide streaks with recent attempts for each skill. Track unaided, prompted and retry outcomes locally. Try a mix of familiar tasks, directed practice and occasional review. Provide a parent-selected practice goal with an off switch. Keep reports descriptive and avoid inferring mastery from a handful of questions.
+Auto uses eight recent completions per skill and fresh evidence after a band or guidance change. The map still offers Play or Resume directly. Trails and the paginated parent report open three-item practice with an optional saved focus. Parent settings show sample size, help categories, practice sources and lifetime rescue totals. Pebblebrook keeps its separate assistance and progression.
 
-**Exit test** — A child can struggle with subtraction while continuing to enjoy addition. Reading difficulty remains independent. A parent can see which skill needs help and choose a short practice activity. Review every new item with an adult for ambiguity and age suitability.
+Schema v5 stores versioned task recipes and partial responses in the same slot. The legacy generator retains v2–v4 paused questions, and browser v1 transfer still works. Focused practice uses its own cursor and cannot spend a rescue turn or issue stars or village rewards. See the README for the adaptive rules, migration details, content checklist and isolated test commands.
+
+**Family exit test** — Pause after a miss and Hint, then finish three subtraction activities with a companion. Read the subtraction report and turn focus off. Resume the original rescue with the same help and choices. Combat, crafting and new regions remain later milestones.
 
 ## 0.6 • cooperative encounters and world building
 

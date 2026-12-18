@@ -1,10 +1,17 @@
 extends "res://ui/page.gd"
 
+const Catalogue = preload("res://core/catalogue.gd")
+const Learning = preload("res://core/learning.gd")
+const PAGE_SIZE = 4
+
 var status: Label
 var file_picker: FileDialog
 var candidate := {}
 
 func build():
+	if app.route == "skills":
+		build_skills()
+		return
 	backdrop(false,0.47)
 	back()
 	heading("Parent settings")
@@ -15,17 +22,18 @@ func build():
 		var s: Dictionary = d[who]
 		var x := 98+i*564
 		label(who.capitalize(),x,117,501,50,32)
-		var mode: String = model.lessons.LEVELS[s.mode if s.mode != -1 else s.level]
-		btn(("Auto  •  " if s.mode == -1 else "Fixed  •  ")+mode+"   ›",x,167,519,55,cycle.bind(who),Color("#255b57"),22)
-		label("%d of %d without hints or retries" % [s.first,s.solved],x,228,519,40,22)
-		var row := 0
-		for skill in s.skills:
-			var scores: Array = s.skills[skill]
-			label(skill,x+9,270+28*row,332,28,19,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
-			label("%d / %d" % scores,x+335,270+28*row,165,28,19,TEAL,false,HORIZONTAL_ALIGNMENT_RIGHT)
-			row += 1
-		if row == 0:
-			label("Play a quest to see skill results.",x,342,519,49,21,TEAL)
+		var mode: String = model.lessons.LEVELS[s.mode] if s.mode != -1 else "Per-skill levels"
+		btn(("Auto  •  " if s.mode == -1 else "Fixed  •  ")+mode+"   ›",x,167,519,55,cycle.bind(who),PINE,22).name = who.capitalize()+"Level"
+		label("Rescues, all time  ·  %d independent of %d" % [s.first,s.solved],x,228,519,42,21)
+	box(91,294,1098,160,Color("#e7f3df"),TEAL,16)
+	label(focus_label(),116,305,1046,40,24,PINE,false,HORIZONTAL_ALIGNMENT_LEFT)
+	label(focus_note(),116,347,1046,40,20,INK,true,HORIZONTAL_ALIGNMENT_LEFT)
+	btn("Skill details",116,394,250,48,app.go.bind("skills","FocusOff"),NAVY,22).name = "SkillDetails"
+	var start := btn("Start 3 activities",380,394,278,48,start_round,GOLD,22)
+	start.name = "StartPractice"
+	start.disabled = not Learning.eligible(d,d.learning.focus)
+	if round_paused():
+		btn("Resume practice",672,394,264,48,resume_round,TEAL,22).name = "ResumePractice"
 	box(91,470,1098,112,Color("#e7f3df"),TEAL,16)
 	var village: Dictionary = d.village
 	var progress: String = {
@@ -40,22 +48,21 @@ func build():
 		var totals: Array = village[subject.to_lower()+"_totals"]
 		label("%s  •  %d independent  ·  %d assisted" % [subject,totals[0],totals[1]],106+i*560,511,507,30,20)
 	label("Hints and incorrect checks or basket choices count as assisted.",104,544,1072,26,19)
-	label("Auto rises after five unaided rescue answers and drops after two misses on one question.",106,586,1068,27,18,INK)
+	label("Pebblebrook uses the fixed band or its own summary of Auto bands.",106,586,1068,27,19,INK)
 	status = label("Progress saves on this device. Import accepts Starberry browser saves.",92,613,1096,31,20,TEAL,true)
 	if not app.notice.is_empty():
 		status.text = app.notice
 		app.notice = ""
 	btn("Import save",104,654,245,63,pick.bind(false),NAVY,23)
 	btn("Export save",374,654,245,63,pick.bind(true),NAVY,23)
-	btn("Motion on" if d.motion else "Motion off",644,654,245,63,toggle_motion,NAVY,23)
+	btn("Motion on" if d.motion else "Motion off",644,654,245,63,toggle_motion,NAVY,23).name = "MotionToggle"
 	btn("Start over",914,654,245,63,confirm.bind(true),Color("#f6dcad"),23)
 
 func cycle(who: String):
 	var s: Dictionary = d[who]
 	s.mode = -1 if s.mode == 2 else s.mode+1
-	s.streak = 0
 	app.notice = "The new level takes effect on the next question."
-	refresh()
+	refresh(who.capitalize()+"Level")
 
 func toggle_sound():
 	d.sound = not d.sound
@@ -66,9 +73,105 @@ func toggle_motion():
 	d.motion = not d.motion
 	refresh()
 
-func refresh():
+func refresh(focus := ""):
 	app.save()
-	app.go("parents")
+	app.go("parents",focus)
+
+func round_paused() -> bool:
+	return d.learning.practice.has("task")
+
+func resume_round():
+	if round_paused():
+		app.go("focused_practice")
+
+func focus_label() -> String:
+	var selected: String = d.learning.focus
+	return "Practice focus  ·  Off" if selected.is_empty() else "Practice focus  ·  "+Catalogue.SKILLS[selected][0]
+
+func focus_note() -> String:
+	var selected: String = d.learning.focus
+	if selected.is_empty():
+		return "Choose one skill in Skill details, or try a rotating skill from Trails."
+	if not Learning.eligible(d,selected):
+		var subject: String = Catalogue.SKILLS[selected][1]
+		return "The fixed %s level excludes this skill. Choose an available skill in Skill details." % subject
+	return "Three activities with your companion. Play and Resume stay available on the map."
+
+func build_skills():
+	backdrop(false,0.53)
+	btn("Back",25,24,166,58,app.go.bind("parents","SkillDetails"),NAVY).name = "SettingsBack"
+	heading("Skill details")
+	box(65,107,1150,656)
+	label("Independent means first try without Hint   ·   With a hint means Hint before a correct first try",96,117,1088,33,21,PINE)
+	label("After a retry means any wrong submission, even with Hint. Recent results include rescue and Pip practice.",96,149,1088,40,20,INK,true)
+	label(focus_label(),100,194,730,38,25,PINE,false,HORIZONTAL_ALIGNMENT_LEFT)
+	btn("Focus off",928,193,253,43,set_focus.bind(""),NAVY,21).name = "FocusOff"
+	var ids := Catalogue.SKILLS.keys()
+	var pages := ceili(float(ids.size())/PAGE_SIZE)
+	for i in PAGE_SIZE:
+		var index: int = app.skill_page*PAGE_SIZE+i
+		if index < ids.size():
+			skill_row(ids[index],249+i*96)
+	var start := btn("Start 3 activities",428,650,300,54,start_round,GOLD,23)
+	start.name = "StartPractice"
+	start.disabled = not Learning.eligible(d,d.learning.focus)
+	var previous := btn("Previous",104,650,182,54,change_page.bind(-1),NAVY,21)
+	previous.name = "PreviousSkills"
+	previous.disabled = app.skill_page == 0
+	var next := btn("Next page",1003,650,179,54,change_page.bind(1),NAVY,21)
+	next.name = "NextSkills"
+	next.disabled = app.skill_page+1 == pages
+	label("Page %d of %d" % [app.skill_page+1,pages],754,650,224,54,21,PINE)
+	label(focus_note(),105,711,1070,35,19,INK,true)
+
+func skill_row(id: String, y: int):
+	var spec: Array = Catalogue.SKILLS[id]
+	var stats: Dictionary = d.learning.skills.get(id,Learning.skill_state(id))
+	var results := Learning.sample(stats)
+	var recent: Array = stats.recent
+	var total: Array = d[spec[1]].skills.get(id,[0,0])
+	var counts := "No recent activities yet." if recent.is_empty() else "Last %d  ·  %d independent, %d with a hint, %d after a retry" % [recent.size(),results[0],results[1],results[2]]
+	var sources := "All-time rescues  ·  %d independent of %d" % total
+	if not recent.is_empty():
+		sources += "   ·   Recent sources  ·  %d rescue, %d Pip practice" % [results[3],results[4]]
+	box(96,y,1088,89,Color("#edf3de"),Color("#b5c998"),13)
+	label(spec[0],112,y+1,375,32,23,PINE,false,HORIZONTAL_ALIGNMENT_LEFT)
+	var mode: int = d[spec[1]].mode
+	var detail := "%s  ·  %s" % [spec[1].capitalize(),model.lessons.LEVELS[stats.band if mode == -1 else mode]]
+	if not Learning.eligible(d,id):
+		detail = "Unavailable at fixed "+model.lessons.LEVELS[mode]
+	elif mode == -1 and stats.aid:
+		detail += " with extra guidance"
+	label(detail,480,y+4,493,25,18,PINE,false,HORIZONTAL_ALIGNMENT_LEFT)
+	label(counts,112,y+31,855,28,19,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
+	label(sources,112,y+57,855,27,18,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
+	var selected: bool = d.learning.focus == id
+	var focus := btn("Selected" if selected else "Focus",989,y+19,175,51,set_focus.bind(id),GOLD if selected else TEAL,21)
+	focus.name = "Focus_"+id
+	focus.disabled = not Learning.eligible(d,id)
+
+func set_focus(id: String):
+	if id.is_empty() or Learning.eligible(d,id):
+		d.learning.focus = id
+		app.save()
+		app.go("skills","FocusOff" if id.is_empty() else "Focus_"+id)
+
+func change_page(delta: int):
+	app.skill_page += delta
+	var pages := ceili(float(Catalogue.SKILLS.size())/PAGE_SIZE)
+	var target := "NextSkills" if app.skill_page+1 < pages else "PreviousSkills"
+	app.go("skills",target)
+
+func start_round():
+	if Learning.eligible(d,d.learning.focus) and model.start_practice(d.learning.focus):
+		app.go("focused_practice")
+		app.save()
+
+func dismiss() -> bool:
+	if app.route == "skills":
+		app.go("parents","SkillDetails")
+		return true
+	return false
 
 func pick(exporting: bool):
 	file_picker = FileDialog.new()

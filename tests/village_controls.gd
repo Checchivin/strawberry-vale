@@ -148,7 +148,7 @@ func run():
 	await click(Vector2(1012,708))
 	var rescue: Dictionary = app.model.data.duplicate(true)
 	rescue.erase("village")
-	check(rescue.run.helped and rescue.run.misses == [wrong],"real miss and Hint pause the rescue")
+	check(rescue.run.hinted and rescue.run.wrong and rescue.run.misses == [wrong],"real miss and Hint pause the rescue")
 	await click(Vector2(104,51))
 	app.model.data.math.mode = 2
 	app.model.data.reading.mode = 2
@@ -224,10 +224,8 @@ func run():
 	await capture("960-jar")
 	await click(Vector2(104,51))
 	for subject in ["math","reading"]:
-		var sets: Array = app.model.lessons.MATH_TYPES if subject == "math" else app.model.lessons.READ_TYPES
-		for row in sets:
-			for skill in row:
-				app.model.data[subject].skills[skill] = [1,2]
+		for skill in app.model.Catalogue.ids(subject):
+			app.model.data[subject].skills[skill] = [1,2]
 	await click(Vector2(1042,52))
 	check(app.route == "parents","parent report reachable after resize")
 	if app.route == "parents":

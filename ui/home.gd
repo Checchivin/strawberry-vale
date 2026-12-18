@@ -127,11 +127,21 @@ func trails():
 	label("Walk through the signs in order.",190,164,900,61,36)
 	for i in 2:
 		var x := 237+i*424
-		btn("",x,255,382,307,practice.bind(i),TEAL if i == 0 else NAVY)
-		icon("math" if i == 0 else "book",x+139,285,104)
-		label("Number trail" if i == 0 else "Word trail",x,409,382,62,34,CREAM)
-		label("%d trails finished" % d.trails[i],x,480,382,43,23,PALE)
-	label("Play for fun. Your rescue will wait for you.",205,590,870,65,26)
+		btn("",x,240,382,253,practice.bind(i),TEAL if i == 0 else NAVY)
+		icon("math" if i == 0 else "book",x+139,254,104)
+		label("Number trail" if i == 0 else "Word trail",x,361,382,62,34,CREAM)
+		label("%d trails finished" % d.trails[i],x,423,382,43,23,PALE)
+	btn("Practice with Pip",237,526,382,62,pip_practice,GOLD,25).name = "PipPractice"
+	if d.learning.practice.has("task"):
+		btn("Resume practice",661,526,382,62,app.go.bind("focused_practice"),TEAL,25).name = "ResumePractice"
+	note = label("Three activities. Your rescue will wait for you.",205,602,870,65,24,INK,true)
+
+func pip_practice():
+	if not model.start_practice():
+		note.text = "The current focus needs a different level. Choose an available skill in Parent settings."
+		return
+	app.go("focused_practice")
+	app.save()
 
 func practice(mode: int):
 	app.trail_mode = mode

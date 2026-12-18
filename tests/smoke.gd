@@ -59,15 +59,17 @@ func validate_lessons():
 
 func validate_store():
 	var actual := store.read("res://tests/fixtures/browser.json")
-	check(not actual.is_empty() and actual.version == 4 and actual.stars == 5 and actual.run.caught == [0] and actual.math.first == 2,"real browser save transfer")
+	check(not actual.is_empty() and actual.version == 5 and actual.stars == 5 and actual.run.caught == [0] and actual.math.first == 2,"real browser save transfer")
 	var m := Adventure.new()
 	var v1 := m.fresh()
 	v1.version = 1
+	v1.math.streak = 0
+	v1.reading.streak = 0
 	v1.erase("trails")
 	v1.erase("motion")
 	v1.erase("village")
 	v1.run = null
-	check(store.decode(v1).version==4,"v1 empty import")
+	check(store.decode(v1).version==5,"v1 empty import")
 	v1.wins = [1,1,0,0,0]
 	v1.hero = 2
 	v1.stars = 16
@@ -76,7 +78,7 @@ func validate_store():
 	v1.run = {"id":3,"step":2,"caught":[],"q":{"ignored":"discard"}}
 	m.data = store.decode(JSON.parse_string(JSON.stringify(v1)))
 	check(m.data.hero==2 and m.data.run.step==2 and not m.question().is_empty(),"v1 transfer and fresh question")
-	check(m.data.math.skills.Counting==[1,2] and m.data.garden[0]==1,"transferred skills and garden")
+	check(m.data.math.skills.count==[1,2] and m.data.garden[0]==1,"transferred skills and garden")
 	v1.run = {"id":3,"step":4,"caught":[1,2]}
 	check(store.decode(v1).run.caught==[1,2],"v1 star collection")
 	v1.run.caught = [1,1]
@@ -87,15 +89,15 @@ func validate_store():
 	check(store.decode({"version":2}).is_empty(),"truncated file rejected")
 	check(store.store(m.data),"first save")
 	var q := m.question()
-	m.answer((q.options.find(q.answer)+1)%3)
+	m.submit(false,m.data.run.task,(q.options.find(q.answer)+1)%3)
 	check(store.store(m.data),"second save")
 	var other := Adventure.new()
 	other.data = store.restore()
-	check(other.data.run.helped and other.question()==q,"round trip after wrong answer")
+	check(other.data.run.wrong and other.question()==q,"round trip after wrong answer")
 	var bad := FileAccess.open(store.slot,FileAccess.WRITE)
 	bad.store_string("{}")
 	bad.close()
-	check(not store.restore().run.helped,"recover previous valid slot")
+	check(not store.restore().run.wrong,"recover previous valid slot")
 	clear_test()
 
 func check_pages():
@@ -106,7 +108,10 @@ func check_pages():
 				m.data = m.fresh()
 				var s: Dictionary = m.data[subject]
 				s.mode = level
-				s.deck[level] = j
+				m.rng.seed = 1700+j
+				for id in m.Catalogue.ids(subject,level):
+					m.Learning.state(m.data,id).items = j
+					m.Learning.state(m.data,id).last = j if j%3 else 0
 				m.begin(1)
 				m.data.run.step = 0 if subject=="math" else 1
 				m.prepare()
@@ -135,7 +140,7 @@ func campaign():
 			if turn==0 and id==1:
 				app.current.count_star(0)
 				app.current.choices[(answer+1)%3].pressed.emit()
-				check(m.data.stars==0 and m.data.run.helped,"free retry")
+				check(m.data.stars==0 and m.data.run.wrong,"free retry")
 				app.go("map")
 				m.data = store.restore()
 				app.current.site(1)
@@ -173,7 +178,7 @@ func campaign():
 		app.go("map")
 		await process_frame
 	check(m.data.math.first==9 and m.data.reading.first==10,"independent help stats")
-	check(m.data.math.level==1 and m.data.reading.level==2,"adaptive levels")
+	check(m.data.learning.skills.size() > 4 and m.data.math.solved == 10 and m.data.reading.solved == 10,"varied skills and two questions per subject per rescue")
 	app.go("parents")
 	inspect()
 	app.current.cycle("math")

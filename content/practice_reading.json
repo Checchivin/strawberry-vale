@@ -1,0 +1,34 @@
+{
+  "letters": [
+    ["M", "m", "n", "w"], ["T", "t", "f", "l"], ["R", "r", "n", "v"],
+    ["B", "b", "d", "p"], ["G", "g", "q", "c"], ["H", "h", "n", "k"]
+  ],
+  "blend": [
+    ["It shows you the way.", "map", "mat", "mop"],
+    ["It is a pet that purrs.", "cat", "cot", "can"],
+    ["A fish uses this to steer.", "fin", "fan", "fig"],
+    ["You can wear it on your head.", "hat", "hit", "hot"],
+    ["It gives light in the sky by day.", "sun", "bun", "sum"],
+    ["You can take a short sleep after lunch.", "nap", "nip", "net"]
+  ],
+  "sentence": [
+    ["Clover", "hops", "home."], ["Pip", "has", "a map."], ["A frog", "sits on", "a log."],
+    ["The sun", "warms", "the pond."], ["Luna", "can see", "the moon."], ["Ripple", "splashes in", "the brook."]
+  ],
+  "Short stories": [
+    ["Pip set his boots by the door. Clover left her scarf on a hook.", "What did Clover leave?", "a scarf", "boots", "a hat", "scarf"],
+    ["Ripple drew a fish. Luna drew a leaf.", "What did Luna draw?", "a leaf", "a fish", "a frog", "leaf"],
+    ["Button picked a plum. He put it in his blue bag.", "Where did the plum go?", "in a blue bag", "in a red box", "in a cup", "blue bag"],
+    ["Sunny found two shells. She gave the bigger shell to Pip.", "Which shell did Pip get?", "the bigger one", "the smaller one", "both shells", "bigger shell"],
+    ["Luna saw a bird on the fence. It flew to the apple tree.", "Where did the bird fly?", "to the tree", "to the pond", "to the roof", "apple tree"],
+    ["Pip heard a bell. Ripple rang it to call him to lunch.", "Why did Ripple ring the bell?", "to call Pip", "to wake a bird", "to find a bell", "call him to lunch"]
+  ],
+  "Story clues": [
+    ["Rain fell while Pip was inside. He took a towel to the bench.", "Why did Pip take a towel?", "to dry the bench", "to stir soup", "to fly a kite", "Rain fell"],
+    ["Clover filled a pot with soil. She pressed a bean into it and added water.", "What is Clover trying to do?", "grow a plant", "make a drum", "wash the pot", "pressed a bean"],
+    ["Ripples spread in the pond. A duck's wet feet left prints on the path.", "Who just came out of the pond?", "the duck", "a cat", "a bee", "duck's wet feet"],
+    ["Luna turned off her lamp. She pulled a blanket up to her chin.", "What will Luna probably do next?", "go to sleep", "run outside", "plant a seed", "pulled a blanket"],
+    ["Pip set out bowls and spoons. A pot of soup steamed on the stove.", "What will Pip probably serve?", "soup", "ice cream", "toast", "pot of soup"],
+    ["Button's hat blew off. It landed on a high branch just as Luna flew by.", "Who could fetch the hat without a ladder?", "Luna", "Button", "a fish", "Luna flew by"]
+  ]
+}

@@ -32,14 +32,16 @@ func old_profiles():
 	var v1 := store.read("res://tests/fixtures/browser.json")
 	var v2 := store.read("res://tests/fixtures/godot-v2.json")
 	for data in [v1,v2]:
-		check(data.get("version") == 4 and data.play_mode == Explorer.ANIMAL and data.appearance == Explorer.defaults(),
+		check(data.get("version") == 5 and data.play_mode == Explorer.ANIMAL and data.appearance == Explorer.defaults(),
 			"legacy profile starts in animal mode with the full base wardrobe")
 	check(v1.run.caught == [0], "v1 browser meadow preserved")
-	check(v2.hero == 1 and v2.run.roll == 1729 and v2.run.helped and not v2.motion
+	check(v2.hero == 1 and v2.run.task.seed == 1729 and v2.run.hinted and not v2.motion
 		and v2.trails == [3,2] and Explorer.unlocked("leaf",v2) and not Explorer.unlocked("lantern",v2),
 		"v2 original leader, pending roll, preferences, and retroactive Leaf Badge")
 	var v3 := Adventure.new().fresh()
 	v3.version = 3
+	v3.math.streak = 0
+	v3.reading.streak = 0
 	v3.erase("appearance")
 	v3.erase("play_mode")
 	v3.wins[0] = 1
@@ -171,7 +173,7 @@ func app_profiles():
 	Village.adjust(model.data.village,1)
 	model.begin(1)
 	var question: Dictionary = model.question()
-	model.answer((question.options.find(question.answer)+1)%3)
+	model.submit(false,model.data.run.task,(question.options.find(question.answer)+1)%3)
 	app.go("quest")
 	app.current.hint()
 	var saved := progress(model.data)
@@ -211,7 +213,7 @@ func app_profiles():
 	check(app.apply_outfit(Explorer.defaults()) and store.read(live_path).appearance == Explorer.defaults(),"working path can retry outfit")
 	while model.data.run.step < 4:
 		question = model.question()
-		model.answer(question.options.find(question.answer))
+		model.submit(false,model.data.run.task,question.options.find(question.answer))
 	model.collect(1)
 	var meadow := progress(model.data)
 	app.apply_outfit(outfit)

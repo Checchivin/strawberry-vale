@@ -1,0 +1,231 @@
+[
+  {
+    "disabled": [
+      0
+    ],
+    "helped": true,
+    "profile": {
+      "appearance": {
+        "accessory": "none",
+        "coat": "fern",
+        "hair": "side_part",
+        "scarf": "marigold",
+        "skin": "tan"
+      },
+      "garden": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "hero": 0,
+      "math": {
+        "deck": [
+          0,
+          1,
+          0
+        ],
+        "first": 0,
+        "level": 0,
+        "mode": -1,
+        "skills": {},
+        "solved": 0,
+        "streak": 0
+      },
+      "motion": true,
+      "play_mode": "animal",
+      "reading": {
+        "deck": [
+          0,
+          0,
+          0
+        ],
+        "first": 0,
+        "level": 0,
+        "mode": -1,
+        "skills": {},
+        "solved": 0,
+        "streak": 0
+      },
+      "run": {
+        "caught": [],
+        "helped": true,
+        "id": 1,
+        "level": 1,
+        "misses": [
+          0
+        ],
+        "roll": 1729,
+        "step": 0
+      },
+      "sound": true,
+      "stars": 0,
+      "trails": [
+        0,
+        0
+      ],
+      "version": 4,
+      "village": {
+        "checked": -1,
+        "clue": "",
+        "lamp": "",
+        "math": {},
+        "math_hint": false,
+        "math_totals": [
+          0,
+          0
+        ],
+        "read_help": "",
+        "reading_totals": [
+          0,
+          0
+        ],
+        "seeds": 0,
+        "stage": "sign",
+        "turn": 0
+      },
+      "wins": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "question": {
+      "answer": "4",
+      "cross": 3,
+      "hint": "Count only the bright stars.",
+      "level": 1,
+      "line": "7 − 3 = ?",
+      "marks": 7,
+      "options": [
+        "5",
+        "3",
+        "4"
+      ],
+      "others": [
+        "3",
+        "5"
+      ],
+      "split": 0,
+      "subject": "math",
+      "title": "How many are left?",
+      "type": "Subtraction"
+    }
+  },
+  {
+    "disabled": [
+      2
+    ],
+    "helped": true,
+    "profile": {
+      "appearance": {
+        "accessory": "none",
+        "coat": "fern",
+        "hair": "side_part",
+        "scarf": "marigold",
+        "skin": "tan"
+      },
+      "garden": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "hero": 0,
+      "math": {
+        "deck": [
+          0,
+          0,
+          0
+        ],
+        "first": 0,
+        "level": 0,
+        "mode": -1,
+        "skills": {},
+        "solved": 0,
+        "streak": 0
+      },
+      "motion": true,
+      "play_mode": "animal",
+      "reading": {
+        "deck": [
+          0,
+          7,
+          0
+        ],
+        "first": 0,
+        "level": 0,
+        "mode": -1,
+        "skills": {},
+        "solved": 0,
+        "streak": 0
+      },
+      "run": {
+        "caught": [],
+        "helped": true,
+        "id": 1,
+        "level": 1,
+        "misses": [
+          2
+        ],
+        "roll": 1730,
+        "step": 1
+      },
+      "sound": true,
+      "stars": 0,
+      "trails": [
+        0,
+        0
+      ],
+      "version": 4,
+      "village": {
+        "checked": -1,
+        "clue": "",
+        "lamp": "",
+        "math": {},
+        "math_hint": false,
+        "math_totals": [
+          0,
+          0
+        ],
+        "read_help": "",
+        "reading_totals": [
+          0,
+          0
+        ],
+        "seeds": 0,
+        "stage": "sign",
+        "turn": 0
+      },
+      "wins": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "question": {
+      "answer": "a bone",
+      "hint": "Read the last two words.",
+      "level": 1,
+      "line": "The pup dug up a bone.",
+      "options": [
+        "a ball",
+        "a bone",
+        "a sock"
+      ],
+      "others": [
+        "a ball",
+        "a sock"
+      ],
+      "subject": "reading",
+      "title": "What did the pup find?",
+      "type": "Short stories"
+    }
+  }
+]
