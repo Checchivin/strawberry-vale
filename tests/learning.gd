@@ -203,7 +203,7 @@ func saves():
 	var m := Adventure.new()
 	for fixture in fixtures:
 		m.data = store.decode(fixture.profile)
-		check(m.data.version == 6 and JSON.parse_string(JSON.stringify(m.question())) == fixture.question,"v4 matches captured original question including options")
+		check(m.data.version == 7 and JSON.parse_string(JSON.stringify(m.question())) == fixture.question,"v4 matches captured original question including options")
 		check(m.data.run.misses == fixture.disabled.map(func(x): return int(x)) and (m.data.run.hinted or m.data.run.wrong) == fixture.helped,"v4 preserves disabled choices and visible help")
 		check(m.data.learning.skills.is_empty(),"legacy stats do not invent a history")
 		check(store.store(m.data) and store.restore() == m.data,"migrated question round trips")

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Explorer = preload("res://core/explorer.gd")
+const Delivery = preload("res://core/delivery.gd")
 const RainBell = preload("res://core/rain_bell.gd")
 const Village = preload("res://core/village.gd")
 const Learning = preload("res://core/learning.gd")
@@ -26,9 +27,9 @@ func _subject() -> Dictionary:
 	return {"mode":-1, "level":0, "solved":0, "first":0, "deck":[0,0,0], "skills":{}}
 
 func fresh() -> Dictionary:
-	return {"version":6, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
+	return {"version":7, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
 		"math":_subject(), "reading":_subject(), "sound":true, "run":{}, "trails":[0,0], "motion":true,
-		"rain":RainBell.fresh(), "learning":Learning.fresh(), "village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
+		"post":Delivery.fresh(), "rain":RainBell.fresh(), "learning":Learning.fresh(), "village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
 
 func rescued() -> int:
 	return 5-data.wins.count(0)

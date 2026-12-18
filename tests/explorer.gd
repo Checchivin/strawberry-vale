@@ -32,7 +32,7 @@ func old_profiles():
 	var v1 := store.read("res://tests/fixtures/browser.json")
 	var v2 := store.read("res://tests/fixtures/godot-v2.json")
 	for data in [v1,v2]:
-		check(data.get("version") == 6 and data.play_mode == Explorer.ANIMAL and data.appearance == Explorer.defaults(),
+		check(data.get("version") == 7 and data.play_mode == Explorer.ANIMAL and data.appearance == Explorer.defaults(),
 			"legacy profile starts in animal mode with the full base wardrobe")
 	check(v1.run.caught == [0], "v1 browser meadow preserved")
 	check(v2.hero == 1 and v2.run.task.seed == 1729 and v2.run.hinted and not v2.motion

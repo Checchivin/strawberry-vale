@@ -1,5 +1,9 @@
 extends "res://ui/page.gd"
 
+const WalkGround = preload("res://core/walk_ground.gd")
+const Delivery = preload("res://core/delivery.gd")
+const PostPanel = preload("res://ui/post_panel.gd")
+const MailFlag = preload("res://assets/post/flag.svg")
 const WalkHistory = preload("res://core/walk_history.gd")
 const Village = preload("res://core/village.gd")
 const Rain = preload("res://core/rain_bell.gd")
@@ -54,11 +58,26 @@ var clapper: Sprite2D
 var raft_right := false
 var weather_tween: Tween
 var chime_tween: Tween
+var guide_marker := ""
+var post_mode := false
+var mail_caption: Label
+var mail_note: Label
+var mail_nav: Button
+var mail_buttons: Array[Control] = []
+var mail_locations := {}
+var mail_flags := {}
+var mail_message := ""
+var lantern_labels: Array[Control] = []
 
 func build():
 	v = d.village
 	world = World.instantiate()
 	add_child(world)
+	for place in Delivery.CONTENT.data.locations:
+		mail_locations[place.marker] = place.id
+	guide_marker = app.village_highlight
+	app.village_highlight = ""
+	post_mode = guide_marker in mail_locations or (guide_marker == "" and Delivery.active(d.post))
 	var surface: Control = world.get_node("GroundInput")
 	surface.gui_input.connect(walk_on_ground.bind(surface))
 	leader = world.get_node("Actors/Leader")
@@ -80,17 +99,33 @@ func build():
 		points[id] = point
 		approaches[id] = point.position + point.get_node("Approach").position
 		var p: Vector2 = point.position
+		var width := 110
 		var top := 64 if id == "bench" else 76
-		var b := btn("",p.x-55,p.y-top,110,top+40,walk_to.bind(id),TEAL)
+		var bottom := 40
+		if id in mail_locations:
+			var place: String = mail_locations[id]
+			width = 112 if place == "post" else (88 if place == "feather" else 76)
+			top = 56 if place == "post" else (25 if place.begins_with("spark") else 40)
+			bottom = 30
+		var b := btn("",p.x-width/2,p.y-top,width,top+bottom,walk_to.bind(id),TEAL)
 		b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("hover",skin(Color(1,0.97,0.68,0.16),PALE,19,0))
 		b.add_theme_stylebox_override("pressed",skin(Color(1,0.97,0.68,0.30),GOLD,19,0))
-		b.tooltip_text = NAMES[id]
+		b.tooltip_text = target_name(id)
 		b.name = "Target_" + id
-		var plate := box(p.x-54,p.y+5,108,31,NAVY,PALE,12)
-		var caption := label(NAMES[id],p.x-54,p.y+5,108,31,18,CREAM)
+		var label_width := width if id in mail_locations else 108
+		var label_height := 29 if id == "mail_post" else (23 if id in mail_locations else 31)
+		var plate := box(p.x-label_width/2,p.y+5,label_width,label_height,NAVY,PALE,9 if id in mail_locations else 12)
+		var caption := label(target_name(id),p.x-label_width/2,p.y+5,label_width,label_height,13 if id in mail_locations and id != "mail_post" else 18,CREAM)
 		targets[id] = [b,plate,caption]
+		if id in mail_locations and not Delivery.home(mail_locations[id]).is_empty():
+			var flag := Sprite2D.new()
+			flag.texture = MailFlag
+			flag.scale = Vector2.ONE*0.63
+			flag.position = Vector2(20,-49)
+			point.add_child(flag)
+			mail_flags[id] = flag
 	pennant = Sprite2D.new()
 	pennant.texture = RainPanel.WEATHER_ART.pennant
 	pennant.position = points.lily_raft.get_node("Prop").position
@@ -102,10 +137,16 @@ func build():
 	clapper.scale = Vector2.ONE*0.33
 	points.rain_bell.add_child(clapper)
 	build_hud()
+	build_mail_hud()
+	if post_mode and not d.post.letter.is_empty():
+		position_mail_party(d.post.letter.anchor)
 	if Village.start(v, d.reading, d.math):
 		app.save(false)
 	refresh()
 	refresh_weather()
+	refresh_mail()
+	if guide_marker in targets and targets[guide_marker][0].visible:
+		targets[guide_marker][0].grab_focus()
 	get_window().focus_exited.connect(cancel_input)
 
 func build_party():
@@ -147,8 +188,11 @@ func build_hud():
 	retry_button = btn("Retry save",1139,719,102,48,retry_save,GOLD,17)
 	marks = Control.new()
 	rect(marks,44,726,713,22)
+	lantern_labels.assign([next_step,detail,feedback,marks,listen_button,hint_button,minus_button,move_button,replay_button,retry_button])
 
 func refresh():
+	for control in lantern_labels:
+		control.show()
 	var clue: Array = Village.CLUES[v.clue]
 	var site: String = v.lamp
 	world.get_node("InteractionPoints/cottage/Light").visible = site == "cottage"
@@ -216,6 +260,7 @@ func refresh():
 	retry_button.visible = app.save_pending
 	if app.save_pending:
 		feedback.text = "Could not save. Retry save before quitting."
+	update_mail_hud()
 	update_keyboard()
 
 func math_line() -> String:
@@ -246,6 +291,10 @@ func draw_marks():
 	marks.add_child(caption)
 
 func active_target(id: String) -> bool:
+	if post_mode:
+		return id == mail_target()
+	if not guide_marker.is_empty():
+		return guide_marker == id
 	if moving_lamp:
 		return id in Village.SITES
 	match v.stage:
@@ -296,6 +345,13 @@ func replay():
 func interact(id: String):
 	if is_instance_valid(weather_panel):
 		return
+	if id in mail_locations:
+		use_mail(mail_locations[id])
+		return
+	if post_mode or not guide_marker.is_empty():
+		post_mode = false
+		guide_marker = ""
+		refresh()
 	if id in ["rain_bell","bench"]:
 		open_weather(id)
 		return
@@ -365,13 +421,10 @@ func nearby() -> String:
 
 func update_keyboard():
 	var id := nearby()
-	keyboard.text = "Click or tap to walk" if id == "" else "E   ·   " + NAMES[id]
+	keyboard.text = "Click or tap to walk" if id == "" else "E   ·   " + target_name(id)
 
 func walkable(p: Vector2) -> bool:
-	for area in ground:
-		if area.has_point(p):
-			return true
-	return false
+	return WalkGround.walkable(ground,p)
 
 func nearest_ground(p: Vector2) -> Vector2:
 	var distance := INF
@@ -384,36 +437,11 @@ func nearest_ground(p: Vector2) -> Vector2:
 	return nearest
 
 func clear_segment(a: Vector2, b: Vector2) -> bool:
-	if not walkable(a) or not walkable(b):
-		return false
-	# Between rectangle edges, every point is on the same side of each boundary.
-	var cuts: Array[float] = [0.0,1.0]
-	var direction := b-a
-	for area in ground:
-		for axis in 2:
-			if is_zero_approx(direction[axis]):
-				continue
-			for edge in [area.position[axis],area.end[axis]]:
-				var t: float = (edge-a[axis])/direction[axis]
-				if t > 0.0 and t < 1.0:
-					cuts.append(t)
-	cuts.sort()
-	for i in range(1,cuts.size()):
-		if not walkable(a.lerp(b, (cuts[i-1]+cuts[i])*0.5)):
-			return false
-	return true
+	return WalkGround.segment(ground,a,b)
 
 func path_to(p: Vector2, action := ""):
 	cancel_walk()
-	var nodes: Array[Vector2] = [leader.position, nearest_ground(p)]
-	nodes.append_array(corners)
-	var graph := AStar2D.new()
-	for i in nodes.size():
-		graph.add_point(i,nodes[i])
-		for j in i:
-			if clear_segment(nodes[j],nodes[i]):
-				graph.connect_points(j,i)
-	path = graph.get_point_path(0,1)
+	path = WalkGround.path(ground,corners,leader.position,nearest_ground(p))
 	if not path.is_empty():
 		path.remove_at(0)
 		queued = action
@@ -496,6 +524,8 @@ func tick(delta: float):
 		draw_pet(leader_pet,old,leader.position)
 	if d.motion and world.get_node("Weather/Gust").visible:
 		world.get_node("Weather/Gust").position.x = 772+sin(clock*1.8)*5
+	if old != leader.position and not is_instance_valid(weather_panel):
+		check_stepping_light()
 	update_keyboard()
 
 func draw_pet(sprite: Sprite2D, before: Vector2, after: Vector2):
@@ -528,7 +558,7 @@ func refresh_weather():
 	if rain.raft_friend >= 0:
 		pennant.modulate = Color(RainPanel.FRIEND_COLORS[rain.raft_friend])
 
-func open_weather(id: String):
+func foreground(id: String, hide_actors: bool):
 	cancel_input()
 	app.stop_speech()
 	weather_opener = id
@@ -536,10 +566,21 @@ func open_weather(id: String):
 		if child is Button:
 			focus_modes[child] = child.focus_mode
 			child.focus_mode = Control.FOCUS_NONE
-	world.get_node("Actors").hide()
+	if hide_actors:
+		world.get_node("Actors").hide()
+
+func open_weather(id: String):
+	foreground(id,true)
 	weather_panel = RainPanel.new()
 	add_child(weather_panel)
 	weather_panel.open(self,"bell" if id == "rain_bell" else "bench")
+
+func open_post(view: String, id := ""):
+	var marker := str(Delivery.location(id).get("marker","mail_post"))
+	foreground(marker,false)
+	weather_panel = PostPanel.new()
+	add_child(weather_panel)
+	weather_panel.open(self,view,id)
 
 func close_weather():
 	if not is_instance_valid(weather_panel):
@@ -555,7 +596,11 @@ func close_weather():
 	focus_modes.clear()
 	world.get_node("Actors").show()
 	refresh()
-	targets[weather_opener][0].grab_focus()
+	var opener: Button = targets[weather_opener][0]
+	if opener.visible:
+		opener.grab_focus()
+	else:
+		get_node("MailReminder").grab_focus()
 
 func dismiss() -> bool:
 	if not is_instance_valid(weather_panel):
@@ -594,3 +639,163 @@ func sail_raft():
 		prop.position = shore
 		pennant.position = shore
 	refresh()
+
+
+func target_name(id: String) -> String:
+	return Delivery.location(mail_locations[id]).label if id in mail_locations else NAMES[id]
+
+func mail_target() -> String:
+	return Delivery.location(Delivery.next_place(d.post)).marker
+
+func build_mail_hud():
+	btn("Mail",565,19,135,39,toggle_post_mode,NAVY,20).name = "MailReminder"
+	mail_caption = label("",126,656,626,36,24,PINE,false,HORIZONTAL_ALIGNMENT_LEFT)
+	mail_note = label("",126,696,636,56,21,INK,true,HORIZONTAL_ALIGNMENT_LEFT)
+	var envelope := pic(PostPanel.ENVELOPE,50,666,59,57)
+	var listen_mail := btn("Listen",807,660,123,48,mail_listen,PINE,21)
+	listen_mail.name = "MailListen"
+	var mail_hint := btn("Hint",943,660,103,48,mail_help,GOLD,21)
+	mail_hint.name = "MailHint"
+	mail_nav = btn("Go",1057,660,184,48,func(): walk_to(mail_target()),TEAL,21)
+	mail_nav.name = "MailGo"
+	var toggle := btn("Village tasks",807,719,203,48,toggle_post_mode,NAVY,20)
+	toggle.name = "VillageTasks"
+	var album := btn("Stamp book",1021,719,220,48,open_post.bind("stamps"),NAVY,20)
+	album.name = "VillageStamps"
+	mail_buttons.assign([envelope,mail_caption,mail_note,listen_mail,mail_hint,mail_nav,toggle,album])
+
+func toggle_post_mode():
+	post_mode = not post_mode
+	guide_marker = ""
+	cancel_input()
+	app.stop_speech()
+	refresh()
+
+func update_mail_hud():
+	for control in mail_buttons:
+		control.visible = post_mode
+	weather_cue.visible = not post_mode
+	if not post_mode or mail_caption == null:
+		return
+	for control in lantern_labels:
+		control.hide()
+	var l: Dictionary = d.post.letter
+	var stage: String = l.get("step","offer")
+	mail_caption.text = "Firefly Post  ·  "+("Letter in hand" if Delivery.active(d.post) else "Village Post")
+	mail_note.text = mail_message if not mail_message.is_empty() else Delivery.guide(d.post)
+	get_node("MailHint").visible = stage in ["read","lights"]
+	mail_nav.text = "Go to marker"
+
+func mail_listen():
+	var l: Dictionary = d.post.letter
+	var words := Delivery.guide(d.post)
+	if l.get("step") == "read":
+		words = Delivery.clue(l.reading.id).text
+	elif l.get("step") == "lights":
+		words = Delivery.math_line(l.math).replace("+"," plus ").replace("?"," blank ").replace("="," equals ")
+	if not app.speak(words):
+		mail_message = "No English voice is available. Read the on-screen clue."
+		update_mail_hud()
+
+func mail_help():
+	var l: Dictionary = d.post.letter
+	var candidate: Dictionary = d.post.duplicate(true)
+	if Delivery.hint(candidate) and not app.save_fields({"post":candidate}):
+		open_post("walking",Delivery.next_place(d.post))
+		weather_panel.write(candidate,"close","")
+		return
+	if l.get("step") == "read":
+		mail_message = Delivery.clue(l.reading.id).hint
+	elif l.get("step") == "lights":
+		mail_message = "Count from %d fixed lights to %d lights in all." % [l.math.fixed,l.math.target]
+	update_mail_hud()
+
+func refresh_mail():
+	var l: Dictionary = d.post.letter
+	var route: Dictionary = Delivery.route(l.get("route",""))
+	for id in mail_locations:
+		var place: String = mail_locations[id]
+		var home := Delivery.home(place)
+		var open: bool = not home.is_empty() and home.stamp in d.post.stamps
+		var on_route: bool = place in route.get("markers",[]) and l.get("step") in ["travel","lights"]
+		points[id].visible = place == "post" or open or on_route or (not home.is_empty() and Delivery.active(d.post))
+		for widget in targets[id]:
+			widget.visible = points[id].visible
+		if id in mail_flags:
+			mail_flags[id].visible = open
+		if place.begins_with("spark"):
+			var passed: bool = on_route and route.markers.find(place) < l.route_progress
+			points[id].get_node("Prop").modulate = Color.WHITE if passed else Color("#98aaac")
+	mail_message = ""
+	refresh()
+
+func position_mail_party(place: String):
+	var id: String = Delivery.location(place).marker
+	if not approaches.has(id) or not walkable(approaches[id]):
+		return
+	cancel_input()
+	leader.position = approaches[id]
+	if follower != null:
+		var behind := leader.position+Vector2(-43,0)
+		follower.position = behind if clear_segment(behind,leader.position) else leader.position
+		history.reset(leader.position,follower.position)
+	update_keyboard()
+
+func use_mail(place: String):
+	post_mode = true
+	guide_marker = ""
+	mail_message = ""
+	refresh()
+	var l: Dictionary = d.post.letter
+	var stage: String = l.get("step","offer")
+	if place == "post":
+		match stage:
+			"offer","home": open_post("offer",place)
+			"read","route","reply": open_post(stage,place)
+			_: open_post("walking",place)
+		return
+	if place == Delivery.next_place(d.post):
+		match stage:
+			"travel":
+				if Delivery.route(l.route).arrival == "walk":
+					if leader.position.distance_to(approaches[mail_target()]) <= 24:
+						step_on_mail_light(place)
+					else:
+						walk_to(mail_target())
+				else:
+					open_post("wake",place)
+			"lights": open_post("lights",place)
+			"deliver": open_post("deliver",place)
+			"reply": open_post("reply",place)
+		return
+	if stage == "deliver" and not Delivery.home(place).is_empty():
+		var candidate: Dictionary = d.post.duplicate(true)
+		if Delivery.wrong_mailbox(candidate,place) and not app.save_fields({"post":candidate}):
+			open_post("wrong",place)
+			weather_panel.write(candidate,"wrong","KeepCarrying")
+		else:
+			open_post("wrong",place)
+	elif "stamp" in Delivery.home(place) and Delivery.home(place).stamp in d.post.stamps and not Delivery.active(d.post):
+		open_post("archive",place)
+	else:
+		mail_message = Delivery.guide(d.post)
+		update_mail_hud()
+
+func check_stepping_light():
+	var l: Dictionary = d.post.letter
+	if l.get("step") == "travel" and l.route == "spark":
+		var place := Delivery.next_place(d.post)
+		if leader.position.distance_to(approaches[mail_target()]) <= 20:
+			step_on_mail_light(place)
+
+func step_on_mail_light(place: String):
+	var candidate: Dictionary = d.post.duplicate(true)
+	if not Delivery.reach(candidate,place,"walk"):
+		return
+	if not app.save_fields({"post":candidate}):
+		open_post("walking",place)
+		weather_panel.write(candidate,"close","")
+		return
+	post_mode = true
+	refresh_mail()
+	app.chime(0)

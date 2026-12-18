@@ -4,6 +4,7 @@ const Adventure = preload("res://core/adventure.gd")
 const Store = preload("res://core/save_store.gd")
 const Explorer = preload("res://core/explorer.gd")
 const PartyPage = preload("res://ui/party.gd")
+const AdventuresPage = preload("res://ui/adventures.gd")
 const MapPage = preload("res://ui/map.gd")
 const HomePage = preload("res://ui/home.gd")
 const QuestPage = preload("res://ui/quest.gd")
@@ -26,6 +27,7 @@ var story_opener := ""
 var leaf_earned := false
 var trail_mode := 0
 var skill_page := 0
+var village_highlight := ""
 var notice := ""
 var save_pending := false
 var player := AudioStreamPlayer.new()
@@ -51,6 +53,7 @@ func go(dest: String, focus_name := ""):
 	route = dest
 	match dest:
 		"map": current = MapPage.new()
+		"adventures": current = AdventuresPage.new()
 		"quest": current = QuestPage.new()
 		"village": current = VillagePage.new()
 		"friends","wardrobe","guide","story": current = PartyPage.new()
@@ -77,6 +80,10 @@ func _unhandled_key_input(event):
 		if not current.dismiss():
 			go("map", "FriendsEntry" if route == "friends" else "")
 		get_viewport().set_input_as_handled()
+
+func open_village(marker: String):
+	village_highlight = marker
+	go("village")
 
 func open_story(id: int, from: String, opener: String):
 	story_id = id

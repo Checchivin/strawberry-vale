@@ -1,5 +1,8 @@
 extends "res://ui/page.gd"
 
+const NOTES = preload("res://core/adventure_notes.gd")
+const MAIL_ART = preload("res://assets/post/envelope.svg")
+
 const SPOTS = [Vector2(232,574),Vector2(622,546),Vector2(1056,475),Vector2(680,337),Vector2(328,220),Vector2(1005,155)]
 var status: Label
 
@@ -60,7 +63,10 @@ func build():
 	status = label(msg,353,727,465,40,21,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
 	btn(("Replay" if complete else "Play") if d.run.is_empty() else "Resume",829,691,202,70,site.bind(next),GOLD,31).name = "PlayEntry"
 	btn("Garden",26,693,178,70,app.go.bind("garden"),NAVY)
-	btn("Village",1077,601,177,64,app.go.bind("village"),GOLD,27).name = "VillageEntry"
+	var journal := btn("     My Adventures",1077,560,177,38,app.go.bind("adventures"),NAVY,16)
+	journal.name = "AdventuresEntry"
+	pic(MAIL_ART,1085,569,24,20)
+	btn("Village\n"+NOTES.map_cue(d),1077,601,177,64,app.go.bind("village"),GOLD,19).name = "VillageEntry"
 	btn("Trails",1077,693,177,70,app.go.bind("trails"),NAVY).name = "TrailsEntry"
 
 func site(id: int):

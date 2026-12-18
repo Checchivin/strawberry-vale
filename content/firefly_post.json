@@ -1,0 +1,510 @@
+{
+  "id": "firefly_post",
+  "version": 1,
+  "region": "pebblebrook",
+  "start": "read",
+  "exit": "home",
+  "locations": [
+    {
+      "id": "post",
+      "marker": "mail_post",
+      "label": "Post Desk",
+      "art": "res://assets/post/desk.svg"
+    },
+    {
+      "id": "spark_one",
+      "marker": "mail_spark_one",
+      "label": "First Light",
+      "art": "res://assets/post/light.svg"
+    },
+    {
+      "id": "spark_two",
+      "marker": "mail_spark_two",
+      "label": "Last Light",
+      "art": "res://assets/post/light.svg"
+    },
+    {
+      "id": "flower",
+      "marker": "mail_flower",
+      "label": "Resting Bloom",
+      "art": "res://assets/post/flower.svg"
+    },
+    {
+      "id": "acorn",
+      "marker": "mail_acorn",
+      "label": "Acorn Box",
+      "art": "res://assets/post/acorn.svg"
+    },
+    {
+      "id": "feather",
+      "marker": "mail_feather",
+      "label": "Feather Box",
+      "art": "res://assets/post/feather.svg"
+    },
+    {
+      "id": "moon",
+      "marker": "mail_moon",
+      "label": "Moon Box",
+      "art": "res://assets/post/moon.svg"
+    }
+  ],
+  "routes": [
+    {
+      "id": "spark",
+      "label": "Stepping Lights",
+      "description": "Walk past two stone lights on the brook path.",
+      "markers": [
+        "spark_one",
+        "spark_two"
+      ],
+      "arrival": "walk",
+      "reaction": "Your footsteps woke both lights."
+    },
+    {
+      "id": "bloom",
+      "label": "Resting Bloom",
+      "description": "Visit the flower and wake the resting fireflies with your friend.",
+      "markers": [
+        "flower"
+      ],
+      "arrival": "wake",
+      "reaction": "Your friend woke the fireflies at the bloom."
+    }
+  ],
+  "destinations": [
+    {
+      "id": "acorn",
+      "location": "acorn",
+      "label": "Acorn",
+      "recipient": "Bramble",
+      "reply": "Thank you! I’ll tuck your letter beside my acorn cup.",
+      "stamp": "acorn_stamp"
+    },
+    {
+      "id": "feather",
+      "location": "feather",
+      "label": "Feather",
+      "recipient": "Wren",
+      "reply": "Thank you! Your letter will make a fine bedtime story.",
+      "stamp": "feather_stamp"
+    },
+    {
+      "id": "moon",
+      "location": "moon",
+      "label": "Moon",
+      "recipient": "Moss",
+      "reply": "Thank you! I’ll read your letter by my moon lamp.",
+      "stamp": "moon_stamp"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "acorn_stamp",
+      "art": "res://assets/post/acorn.svg",
+      "label": "Acorn Stamp"
+    },
+    {
+      "id": "feather_stamp",
+      "art": "res://assets/post/feather.svg",
+      "label": "Feather Stamp"
+    },
+    {
+      "id": "moon_stamp",
+      "art": "res://assets/post/moon.svg",
+      "label": "Moon Stamp"
+    }
+  ],
+  "counts": [
+    {
+      "id": "few_lights",
+      "band": 0,
+      "skill": "count",
+      "min": 2,
+      "max": 5,
+      "capacity": 6
+    },
+    {
+      "id": "two_groups",
+      "band": 1,
+      "skill": "add",
+      "min": 5,
+      "max": 10,
+      "capacity": 11
+    },
+    {
+      "id": "find_the_gap",
+      "band": 2,
+      "skill": "missing_addend",
+      "min": 13,
+      "max": 19,
+      "capacity": 20
+    }
+  ],
+  "clues": [
+    {
+      "id": "acorn_0_0",
+      "band": 0,
+      "skill": "initial",
+      "text": "Find the name that starts with A.",
+      "answer": "acorn",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for A at the start of a mailbox name.",
+      "initial": "A",
+      "review": "pending adult review"
+    },
+    {
+      "id": "acorn_0_1",
+      "band": 0,
+      "skill": "initial",
+      "text": "Look for A. Which mailbox has that first letter?",
+      "answer": "acorn",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Compare the first letters. The right one starts with A.",
+      "initial": "A",
+      "review": "pending adult review"
+    },
+    {
+      "id": "acorn_1_0",
+      "band": 1,
+      "skill": "sentence",
+      "text": "Take this letter to the box with an oak nut on it.",
+      "answer": "acorn",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for a round nut with a little cap.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "acorn_1_1",
+      "band": 1,
+      "skill": "sentence",
+      "text": "The right mailbox shows a nut that could grow into an oak.",
+      "answer": "acorn",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Find the picture with a nut and its cap.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "acorn_2_0",
+      "band": 2,
+      "skill": "story",
+      "text": "Bramble put a picture of a nut on the box. The nut wears a rough little cap.",
+      "answer": "acorn",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Use both clues. Look for the picture of a nut with a cap.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "acorn_2_1",
+      "band": 2,
+      "skill": "story",
+      "text": "A squirrel hid the same thing as the picture on this box. It had fallen from an oak tree.",
+      "answer": "acorn",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for something from an oak that a squirrel might store.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "feather_0_0",
+      "band": 0,
+      "skill": "initial",
+      "text": "Find the name that starts with F.",
+      "answer": "feather",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for F at the start of a mailbox name.",
+      "initial": "F",
+      "review": "pending adult review"
+    },
+    {
+      "id": "feather_0_1",
+      "band": 0,
+      "skill": "initial",
+      "text": "Look for F. Which mailbox has that first letter?",
+      "answer": "feather",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Compare the first letters. The right one starts with F.",
+      "initial": "F",
+      "review": "pending adult review"
+    },
+    {
+      "id": "feather_1_0",
+      "band": 1,
+      "skill": "sentence",
+      "text": "Take this letter to the box with a feather from a bird’s wing.",
+      "answer": "feather",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for the long soft shape with a thin stem.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "feather_1_1",
+      "band": 1,
+      "skill": "sentence",
+      "text": "The right mailbox has a picture of something a bird can shed.",
+      "answer": "feather",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Find the soft shape that can come off a wing.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "feather_2_0",
+      "band": 2,
+      "skill": "story",
+      "text": "Wren drew something from a bird’s wing on the box. A puff of air could lift it.",
+      "answer": "feather",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for the wing part that is light enough to blow away.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "feather_2_1",
+      "band": 2,
+      "skill": "story",
+      "text": "The mark has soft edges and a thin stem. A bird lost one like it near the path.",
+      "answer": "feather",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Find the soft thing with a stem from a bird.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "moon_0_0",
+      "band": 0,
+      "skill": "initial",
+      "text": "Find the name that starts with M.",
+      "answer": "moon",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for M at the start of a mailbox name.",
+      "initial": "M",
+      "review": "pending adult review"
+    },
+    {
+      "id": "moon_0_1",
+      "band": 0,
+      "skill": "initial",
+      "text": "Look for M. Which mailbox has that first letter?",
+      "answer": "moon",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Compare the first letters. The right one starts with M.",
+      "initial": "M",
+      "review": "pending adult review"
+    },
+    {
+      "id": "moon_1_0",
+      "band": 1,
+      "skill": "sentence",
+      "text": "Take this letter to the box with a crescent moon.",
+      "answer": "moon",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for the bent shape you might see in the night sky.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "moon_1_1",
+      "band": 1,
+      "skill": "sentence",
+      "text": "The right mailbox shows a shape that shines in the night sky.",
+      "answer": "moon",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Look for the picture that belongs in the sky at night.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "moon_2_0",
+      "band": 2,
+      "skill": "story",
+      "text": "Moss drew something that shines at night. In the picture, its shape bends like a slice of pear.",
+      "answer": "moon",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Find a night-sky shape that curves like a slice.",
+      "initial": "",
+      "review": "pending adult review"
+    },
+    {
+      "id": "moon_2_1",
+      "band": 2,
+      "skill": "story",
+      "text": "The picture shows a thin crescent. It is something we can see above the trees at night.",
+      "answer": "moon",
+      "options": [
+        "acorn",
+        "feather",
+        "moon"
+      ],
+      "hint": "Find the curved shape from the night sky.",
+      "initial": "",
+      "review": "pending adult review"
+    }
+  ],
+  "steps": [
+    {
+      "id": "read",
+      "place": "post",
+      "goal": "Read the address.",
+      "links": [
+        {
+          "action": "choose_home",
+          "to": "route",
+          "requires": []
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "place": "post",
+      "goal": "Choose a route for the letter.",
+      "links": [
+        {
+          "action": "choose_route",
+          "to": "travel",
+          "requires": [
+            "read"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "travel",
+      "place": "route",
+      "goal": "Follow the route you chose.",
+      "links": [
+        {
+          "action": "travel",
+          "to": "lights",
+          "requires": [
+            "route"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lights",
+      "place": "route",
+      "goal": "Light the path with fireflies.",
+      "links": [
+        {
+          "action": "check_lights",
+          "to": "deliver",
+          "requires": [
+            "travel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "place": "destination",
+      "goal": "Post the letter at the right mailbox.",
+      "links": [
+        {
+          "action": "post_letter",
+          "to": "reply",
+          "requires": [
+            "read",
+            "lights"
+          ],
+          "grant": {
+            "reward": "destination",
+            "once": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "place": "destination",
+      "goal": "Read the reply and see the stamp.",
+      "links": [
+        {
+          "action": "return",
+          "to": "home",
+          "requires": [
+            "deliver"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "place": "post",
+      "goal": "Pick up another letter.",
+      "links": []
+    }
+  ]
+}

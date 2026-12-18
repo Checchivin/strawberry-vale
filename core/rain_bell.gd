@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Flow = preload("res://core/quest_flow.gd")
 const Catalogue = preload("res://core/catalogue.gd")
 const Lessons = preload("res://core/lessons.gd")
 const CONTENT = preload("res://content/rain_bell.json")
@@ -285,9 +286,11 @@ static func valid_recipe(t, turn: int, reading: bool) -> bool:
 			return false
 	return true
 
-static func content_valid() -> bool:
+static func content_valid(content := CONTENT.data) -> bool:
+	if not content is Dictionary or content.get("review") not in Flow.REVIEW or not content.get("clues") is Array:
+		return false
 	var seen := {}
-	for row in CONTENT.data.clues:
+	for row in content.clues:
 		if not row is Dictionary or not row.get("id") is String or seen.has(row.id) or row.get("answer") not in OBJECTS:
 			return false
 		if not number(row.get("band"),0,2) or not row.get("text") is String or not row.get("hint") is String or row.text.is_empty() or row.hint.is_empty():
@@ -298,13 +301,13 @@ static func content_valid() -> bool:
 			return false
 		if row.band == 2 and row.text.count(".") != 2:
 			return false
-		seen[row.id] = true
+		seen[row.id] = row
 	for band in 3:
 		var answers := []
 		for turn in 3:
 			var task := reading_task(band,false,turn)
-			var row := clue(task.id)
+			var row: Dictionary = seen.get(task.id,{})
 			if row.is_empty() or int(row.band) != band or row.answer in answers:
 				return false
 			answers.append(row.answer)
-	return seen.size() == 9 and CONTENT.data.review == "pending adult review"
+	return seen.size() == 9

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=22 format=3]
 [ext_resource type="Texture2D" path="res://assets/village/lawn.svg" id="1"]
 [ext_resource type="Texture2D" path="res://assets/village/cottage.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/village/bridge.svg" id="3"]
@@ -15,6 +15,13 @@
 [ext_resource type="Texture2D" path="res://assets/rain/bench.svg" id="13"]
 [ext_resource type="Texture2D" path="res://assets/rain/chime.svg" id="14"]
 [ext_resource type="Texture2D" path="res://assets/rain/raft.svg" id="15"]
+
+[ext_resource type="Texture2D" path="res://assets/post/desk.svg" id="17"]
+[ext_resource type="Texture2D" path="res://assets/post/acorn.svg" id="18"]
+[ext_resource type="Texture2D" path="res://assets/post/feather.svg" id="19"]
+[ext_resource type="Texture2D" path="res://assets/post/moon.svg" id="20"]
+[ext_resource type="Texture2D" path="res://assets/post/light.svg" id="21"]
+[ext_resource type="Texture2D" path="res://assets/post/flower.svg" id="22"]
 
 [node name="Pebblebrook" type="Node2D"]
 
@@ -264,6 +271,90 @@ position = Vector2(25, 114)
 position = Vector2(-33, -26)
 texture = ExtResource("15")
 scale = Vector2(0.47, 0.47)
+
+[node name="mail_post" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(529, 270)
+visible = true
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/mail_post"]
+position = Vector2(61, 62)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/mail_post"]
+position = Vector2(0, -39)
+texture = ExtResource("17")
+scale = Vector2(0.82, 0.82)
+
+[node name="mail_spark_one" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(760, 411)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/mail_spark_one"]
+position = Vector2(0, 0)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/mail_spark_one"]
+position = Vector2(0, -17)
+texture = ExtResource("21")
+scale = Vector2(0.74, 0.74)
+
+[node name="mail_spark_two" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(760, 476)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/mail_spark_two"]
+position = Vector2(-3, 0)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/mail_spark_two"]
+position = Vector2(0, -17)
+texture = ExtResource("21")
+scale = Vector2(0.74, 0.74)
+
+[node name="mail_flower" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(86, 600)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/mail_flower"]
+position = Vector2(46, -17)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/mail_flower"]
+position = Vector2(0, -26)
+texture = ExtResource("22")
+scale = Vector2(0.82, 0.82)
+
+[node name="mail_acorn" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(568, 600)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/mail_acorn"]
+position = Vector2(0, -30)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/mail_acorn"]
+position = Vector2(0, -32)
+texture = ExtResource("18")
+scale = Vector2(0.77, 0.77)
+
+[node name="mail_feather" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(1180, 393)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/mail_feather"]
+position = Vector2(9, 40)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/mail_feather"]
+position = Vector2(0, -31)
+texture = ExtResource("19")
+scale = Vector2(0.8, 0.8)
+
+[node name="mail_moon" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(1171, 600)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/mail_moon"]
+position = Vector2(12, -26)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/mail_moon"]
+position = Vector2(0, -31)
+texture = ExtResource("20")
+scale = Vector2(0.8, 0.8)
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true

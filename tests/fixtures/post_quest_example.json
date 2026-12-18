@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "region": "pebblebrook",
+  "locations": [
+    {
+      "id": "post",
+      "marker": "mail_post",
+      "label": "Post Desk",
+      "art": "res://assets/post/desk.svg"
+    },
+    {
+      "id": "spark_one",
+      "marker": "mail_spark_one",
+      "label": "First Light",
+      "art": "res://assets/post/light.svg"
+    },
+    {
+      "id": "spark_two",
+      "marker": "mail_spark_two",
+      "label": "Last Light",
+      "art": "res://assets/post/light.svg"
+    },
+    {
+      "id": "flower",
+      "marker": "mail_flower",
+      "label": "Resting Bloom",
+      "art": "res://assets/post/flower.svg"
+    },
+    {
+      "id": "acorn",
+      "marker": "mail_acorn",
+      "label": "Acorn Box",
+      "art": "res://assets/post/acorn.svg"
+    },
+    {
+      "id": "feather",
+      "marker": "mail_feather",
+      "label": "Feather Box",
+      "art": "res://assets/post/feather.svg"
+    },
+    {
+      "id": "moon",
+      "marker": "mail_moon",
+      "label": "Moon Box",
+      "art": "res://assets/post/moon.svg"
+    }
+  ],
+  "id": "bench_note",
+  "start": "inspect_at_bloom",
+  "exit": "done",
+  "kind": "fixture",
+  "routes": [],
+  "destinations": [],
+  "clues": [],
+  "counts": [],
+  "rewards": [
+    {
+      "id": "test_leaf",
+      "label": "Leaf Sketch",
+      "art": "res://assets/post/leaf.svg"
+    }
+  ],
+  "steps": [
+    {
+      "id": "inspect_at_bloom",
+      "place": "flower",
+      "goal": "Inspect the bloom.",
+      "links": [
+        {
+          "action": "inspect",
+          "to": "visit_post",
+          "requires": []
+        }
+      ]
+    },
+    {
+      "id": "visit_post",
+      "place": "post",
+      "goal": "Take the sketch to the post.",
+      "links": [
+        {
+          "action": "touch",
+          "to": "done",
+          "requires": [
+            "inspect_at_bloom"
+          ],
+          "grant": {
+            "reward": "test_leaf",
+            "once": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "place": "post",
+      "goal": "Finish.",
+      "links": []
+    }
+  ]
+}

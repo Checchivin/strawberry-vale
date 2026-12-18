@@ -59,7 +59,7 @@ func validate_lessons():
 
 func validate_store():
 	var actual := store.read("res://tests/fixtures/browser.json")
-	check(not actual.is_empty() and actual.version == 6 and actual.stars == 5 and actual.run.caught == [0] and actual.math.first == 2,"real browser save transfer")
+	check(not actual.is_empty() and actual.version == 7 and actual.stars == 5 and actual.run.caught == [0] and actual.math.first == 2,"real browser save transfer")
 	var m := Adventure.new()
 	var v1 := m.fresh()
 	v1.version = 1
@@ -69,7 +69,7 @@ func validate_store():
 	v1.erase("motion")
 	v1.erase("village")
 	v1.run = null
-	check(store.decode(v1).version==6,"v1 empty import")
+	check(store.decode(v1).version==7,"v1 empty import")
 	v1.wins = [1,1,0,0,0]
 	v1.hero = 2
 	v1.stars = 16

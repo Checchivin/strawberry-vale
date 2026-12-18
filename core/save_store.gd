@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Explorer = preload("res://core/explorer.gd")
+const Delivery = preload("res://core/delivery.gd")
 const RainBell = preload("res://core/rain_bell.gd")
 const Village = preload("res://core/village.gd")
 const Catalogue = preload("res://core/catalogue.gd")
@@ -28,7 +29,7 @@ func _ints(a: Array) -> Array:
 
 # Whitelist recognized values. Never interpret user save fields as scripts or resources.
 func decode(x) -> Dictionary:
-	if not x is Dictionary or not _num(x.get("version"),1,6):
+	if not x is Dictionary or not _num(x.get("version"),1,7):
 		return {}
 	if not _list(x.get("wins"),5) or not _list(x.get("garden"),5,-1,9):
 		return {}
@@ -87,6 +88,10 @@ func decode(x) -> Dictionary:
 	if x.version >= 6:
 		d.rain = RainBell.decode(x.get("rain"),d.wins)
 		if d.rain.is_empty():
+			return {}
+	if x.version >= 7:
+		d.post = Delivery.decode(x.get("post"))
+		if d.post.is_empty():
 			return {}
 	var r = x.get("run")
 	if (x.version == 1 and r == null) or (x.version >= 2 and r is Dictionary and r.is_empty()):
