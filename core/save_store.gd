@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Explorer = preload("res://core/explorer.gd")
+const RainBell = preload("res://core/rain_bell.gd")
 const Village = preload("res://core/village.gd")
 const Catalogue = preload("res://core/catalogue.gd")
 const Learning = preload("res://core/learning.gd")
@@ -27,7 +28,7 @@ func _ints(a: Array) -> Array:
 
 # Whitelist recognized values. Never interpret user save fields as scripts or resources.
 func decode(x) -> Dictionary:
-	if not x is Dictionary or not _num(x.get("version"),1,5):
+	if not x is Dictionary or not _num(x.get("version"),1,6):
 		return {}
 	if not _list(x.get("wins"),5) or not _list(x.get("garden"),5,-1,9):
 		return {}
@@ -64,11 +65,11 @@ func decode(x) -> Dictionary:
 			d[subject][k] = int(s[k])
 		d[subject].deck = _ints(s.deck)
 		for skill in s.skills:
-			var id = skill if x.version == 5 else Catalogue.LEGACY.get(skill,"")
+			var id = skill if x.version >= 5 else Catalogue.LEGACY.get(skill,"")
 			if id not in Catalogue.ids(subject) or not _list(s.skills[skill],2) or s.skills[skill][0] > s.skills[skill][1]:
 				return {}
 			d[subject].skills[id] = _ints(s.skills[skill])
-	if x.version == 5:
+	if x.version >= 5:
 		d.learning = _learning(x.get("learning"),model)
 		if d.learning.is_empty():
 			return {}
@@ -83,6 +84,10 @@ func decode(x) -> Dictionary:
 		d.appearance = Explorer.decode(x.get("appearance"),d)
 		if d.appearance.is_empty():
 			return {}
+	if x.version >= 6:
+		d.rain = RainBell.decode(x.get("rain"),d.wins)
+		if d.rain.is_empty():
+			return {}
 	var r = x.get("run")
 	if (x.version == 1 and r == null) or (x.version >= 2 and r is Dictionary and r.is_empty()):
 		return d
@@ -93,7 +98,7 @@ func decode(x) -> Dictionary:
 	d.run = {"id":int(r.id),"step":int(r.step),"caught":_ints(r.caught)}
 	if r.step < 4:
 		var subject := "math" if int(r.step)%2 == 0 else "reading"
-		if x.version == 5:
+		if x.version >= 5:
 			var task := _recipe(r.get("task"),model,Learning.RESCUE)
 			if task.is_empty() or Catalogue.SKILLS[task.skill][1] != subject:
 				return {}
@@ -125,7 +130,7 @@ func decode(x) -> Dictionary:
 				"index":index,"seed":seed}
 			if d.run.misses.has(q.options.find(q.answer)):
 				return {}
-	elif x.version == 5 and (r.has("task") or r.has("hinted")):
+	elif x.version >= 5 and (r.has("task") or r.has("hinted")):
 		return {}
 	return d
 

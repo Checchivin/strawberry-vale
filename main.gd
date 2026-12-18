@@ -35,7 +35,7 @@ var melodies := []
 func _ready():
 	model.data = store.restore()
 	add_child(player)
-	for notes in [[523,659],[659,784,988],[392,330],[523,659,784,1046,1318]]:
+	for notes in [[523,659],[659,784,988],[392,330],[523,659,784,1046,1318],[392,587,784,698],[880,1175,988,1319]]:
 		melodies.append(make_bell(notes))
 	go("map")
 	if store.warning != "":
@@ -85,16 +85,16 @@ func open_story(id: int, from: String, opener: String):
 	go("story")
 
 func choose_friend(id: int) -> bool:
-	return model.friend_available(id) and save_party({"hero":id})
+	return model.friend_available(id) and save_fields({"hero":id})
 
 func choose_mode(mode: String) -> bool:
-	return mode in Explorer.MODES and save_party({"play_mode":mode})
+	return mode in Explorer.MODES and save_fields({"play_mode":mode})
 
 func apply_outfit(draft: Dictionary) -> bool:
 	var outfit := Explorer.decode(draft, model.data)
-	return not outfit.is_empty() and save_party({"appearance":outfit})
+	return not outfit.is_empty() and save_fields({"appearance":outfit})
 
-func save_party(fields: Dictionary) -> bool:
+func save_fields(fields: Dictionary) -> bool:
 	var candidate := model.data.duplicate()
 	candidate.merge(fields,true)
 	if candidate == model.data and not save_pending:

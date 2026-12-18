@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Explorer = preload("res://core/explorer.gd")
+const RainBell = preload("res://core/rain_bell.gd")
 const Village = preload("res://core/village.gd")
 const Learning = preload("res://core/learning.gd")
 const Catalogue = preload("res://core/catalogue.gd")
@@ -25,9 +26,9 @@ func _subject() -> Dictionary:
 	return {"mode":-1, "level":0, "solved":0, "first":0, "deck":[0,0,0], "skills":{}}
 
 func fresh() -> Dictionary:
-	return {"version":5, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
+	return {"version":6, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
 		"math":_subject(), "reading":_subject(), "sound":true, "run":{}, "trails":[0,0], "motion":true,
-		"learning":Learning.fresh(), "village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
+		"rain":RainBell.fresh(), "learning":Learning.fresh(), "village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
 
 func rescued() -> int:
 	return 5-data.wins.count(0)
@@ -36,7 +37,7 @@ func next_id() -> int:
 	return data.run.get("id", mini(rescued()+1,5))
 
 func friend_available(id: int) -> bool:
-	return id == 0 or (id > 0 and id <= data.wins.size() and data.wins[id-1] > 0)
+	return RainBell.available(data.wins,id)
 
 func leader() -> int:
 	return 0 if data.hero == data.run.get("id",-1) else data.hero

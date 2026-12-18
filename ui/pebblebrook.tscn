@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=16 format=3]
 [ext_resource type="Texture2D" path="res://assets/village/lawn.svg" id="1"]
 [ext_resource type="Texture2D" path="res://assets/village/cottage.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/village/bridge.svg" id="3"]
@@ -6,6 +6,15 @@
 [ext_resource type="Texture2D" path="res://assets/village/flowers.svg" id="5"]
 [ext_resource type="Texture2D" path="res://assets/village/glow.svg" id="6"]
 [ext_resource type="Texture2D" path="res://assets/friends.webp" id="7"]
+
+[ext_resource type="Texture2D" path="res://assets/rain/bell.svg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/rain/cloud_gust.svg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/rain/cloud_calm.svg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/rain/pool_dry.svg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/rain/pool_wet.svg" id="12"]
+[ext_resource type="Texture2D" path="res://assets/rain/bench.svg" id="13"]
+[ext_resource type="Texture2D" path="res://assets/rain/chime.svg" id="14"]
+[ext_resource type="Texture2D" path="res://assets/rain/raft.svg" id="15"]
 
 [node name="Pebblebrook" type="Node2D"]
 
@@ -69,6 +78,30 @@ position = Vector2(796, 445)
 
 [node name="FarBridge" type="Marker2D" parent="Obstacles/Waypoints"]
 position = Vector2(988, 445)
+
+[node name="Weather" type="Node2D" parent="."]
+
+[node name="DryPool" type="Sprite2D" parent="Weather"]
+position = Vector2(1147, 251)
+texture = ExtResource("11")
+scale = Vector2(0.91, 0.91)
+
+[node name="WetPool" type="Sprite2D" parent="Weather"]
+position = Vector2(1147, 251)
+texture = ExtResource("12")
+scale = Vector2(0.91, 0.91)
+visible = false
+
+[node name="Gust" type="Sprite2D" parent="Weather"]
+position = Vector2(772, 171)
+texture = ExtResource("9")
+scale = Vector2(0.78, 0.78)
+
+[node name="Calm" type="Sprite2D" parent="Weather"]
+position = Vector2(1222, 184)
+texture = ExtResource("10")
+scale = Vector2(0.54, 0.54)
+visible = false
 
 [node name="InteractionPoints" type="Node2D" parent="."]
 
@@ -185,6 +218,52 @@ scale = Vector2(0.95, 0.95)
 position = Vector2(20, -40)
 texture = ExtResource("6")
 visible = false
+
+[node name="rain_bell" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(757, 333)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/rain_bell"]
+position = Vector2(-10, 61)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/rain_bell"]
+position = Vector2(0, -59)
+texture = ExtResource("8")
+scale = Vector2(0.78, 0.78)
+
+[node name="bench" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(237, 592)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/bench"]
+position = Vector2(86, 0)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/bench"]
+position = Vector2(0, -36)
+texture = ExtResource("13")
+scale = Vector2(0.9, 0.9)
+
+[node name="rain_chime" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(100, 370)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/rain_chime"]
+position = Vector2(78, 62)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/rain_chime"]
+position = Vector2(0, -36)
+texture = ExtResource("14")
+scale = Vector2(0.64, 0.64)
+
+[node name="lily_raft" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(1150, 274)
+visible = false
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/lily_raft"]
+position = Vector2(25, 114)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/lily_raft"]
+position = Vector2(-33, -26)
+texture = ExtResource("15")
+scale = Vector2(0.47, 0.47)
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true

@@ -1,0 +1,14 @@
+{
+  "review": "pending adult review",
+  "clues": [
+    {"id":"letter_b","band":0,"text":"Find the name that starts with B.","answer":"bell","hint":"Look at the first letter of each label. Find B."},
+    {"id":"letter_l","band":0,"text":"Find the name that starts with L.","answer":"leaf","hint":"Look at the first letter of each label. Find L."},
+    {"id":"letter_s","band":0,"text":"Find the name that starts with S.","answer":"star","hint":"Look at the first letter of each label. Find S."},
+    {"id":"word_ring","band":1,"text":"To make it ring, tap the ___.","answer":"bell","hint":"Which of these can make a ringing sound?"},
+    {"id":"word_veins","band":1,"text":"To find the part of a plant, tap the ___.","answer":"leaf","hint":"Look at the picture with a stem."},
+    {"id":"word_points","band":1,"text":"To trace five points, tap the ___.","answer":"star","hint":"Count the tips on the pictures."},
+    {"id":"story_post","band":2,"text":"Rumblebud hid the spell on a hanging object. A tap made it ring. Which object held the spell?","answer":"bell","hint":"Put the two clues together. It hangs and can ring."},
+    {"id":"story_twig","band":2,"text":"Pip found a plant part on a twig. When he set it on the pool, it floated. Which object did he find?","answer":"leaf","hint":"Find the object that grows on a twig and can float."},
+    {"id":"story_sky","band":2,"text":"Clover copied a shape from a picture of the night sky. Her shape had five sharp tips. Which object looks like her shape?","answer":"star","hint":"Look for a sky shape with five tips."}
+  ]
+}

@@ -1,4 +1,4 @@
-# Starberry Vale 0.5.0
+# Starberry Vale 0.6.0
 
 A family learning adventure in Godot 4. Pip and five friends explore a valley where numbers and words bring back the stars. This is the editable Godot project. The original browser game remains a separate edition. There are no accounts, purchases, ads, analytics or external dependencies in the game.
 
@@ -8,7 +8,7 @@ A family learning adventure in Godot 4. Pip and five friends explore a valley wh
 2. Open the standard Godot 4 editor. The project was tested in Godot 4.7 stable with the Compatibility renderer. No C# setup is needed.
 3. In Project Manager choose **Import**, select **project.godot** in the extracted folder, then open the project. Let asset importing finish.
 4. Click **Run Project** in the upper right or press F5 (Fn + F5 on some Mac keyboards). The map opens directly. The map and standard screens are built at runtime. Open `ui/pebblebrook.tscn` to edit the village or `ui/explorer_actor.tscn` to inspect the explorer’s layers and pivots.
-5. Click **Village** to light Pebblebrook, **Play** to rescue Clover, or **Trails** for a quick movement game.
+5. Click **Village** and follow the little storm to the Rain Bell, **Play** to rescue Clover, or **Trails** for a quick movement game.
 
 This archive contains the project source. You can run it directly from the editor. A standalone Mac application would be a separate export.
 
@@ -16,7 +16,7 @@ This archive contains the project source. You can run it directly from the edito
 
 Open the original game in the same browser and file location where you played. Select the gear and **Save a copy**. In Godot, run the project, click the gear, choose **Import save**, select that JSON and review the star total before confirming. Import replaces the active Godot profile. Use **Export save** first if you want to keep an existing Godot profile too.
 
-Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.5 writes schema v5 to the existing `user://vale-v2.json` slot. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
+Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.6 writes schema v6 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
 
 The companion ID, play mode and outfit are saved separately. The Leaf Badge and Lantern Pin unlock directly from rescue and village progress. Validated temporary files and backups protect the last working profile. If an outfit write fails, **Retry** keeps the draft available and **Cancel** discards it. If a progress or village write fails, use **Retry save**. A browser never receives updates from Godot.
 
@@ -30,6 +30,10 @@ The companion ID, play mode and outfit are saved separately. The Leaf Badge and 
 - Read the sign, find the Moon or Sun basket, and gather seeds for its jar. Each visit to a seed patch adds one seed. Use **Return 1 seed** to fix the count and **Check jar** to submit it. Blue marks are fixed lights, and gold marks are seeds you added. **Listen** reads the instruction when an English voice is available. **Hint** offers help on the current clue or jar task.
 - Hang the light at the Cottage or Bridge. Either works. **Move lantern** changes its location. **Play again** starts a new clue and jar task and keeps the light in the village. Parent settings reports independent and assisted completions separately for village reading and math. Hints and incorrect submissions count as assisted. Listening and adjusting seeds before Check do not.
 
+- In **Village**, follow the little storm to the **Rain Bell**. Help Rumblebud find the clapper, read which spell mark to touch, and add enough drops to ring the bell. **Change helper** is available until the clapper is found. Each rescued friend has a different action, and Pip can help on a fresh map.
+- The first two completed storms each earn a smooth reed and a sky bead. At the **Workbench**, place one reed and one bead, preview a keepsake, then choose **Build**. The Rain Chime hangs by the cottage. The Lily Raft sails on the restored pool. You can bank both pairs and build in either order. Replays keep the filled pool and built keepsakes. Tap a keepsake or walk to it and press **E**.
+- **Village** or Escape closes the foreground panel and returns control to town. **Map** returns directly to the map. Tab and Enter operate panel controls. The bell, bench, pond and lantern can be visited independently.
+
 - A rescue has two math and two reading prompts. Click an answer or use 1, 2 or 3. **Hint** offers help. A missed choice costs nothing. **Listen** uses a system English voice when one is available. The sound control affects musical cues separately.
 - In the meadow click a star or use the arrow keys. No timer. Each question and star is worth one point. At 35 stars the garden glows. Choose a gift after each rescue and visit **Garden** to change it. **Friends** lets any rescued companion lead or follow.
 - Click **Map** or press Escape to leave a rescue. **Resume** continues it. Choosing a different unlocked rescue asks before replacing the unfinished one.
@@ -42,6 +46,12 @@ The companion ID, play mode and outfit are saved separately. The Leaf Badge and 
 Each skill starts in its first eligible band and retains up to eight completions. With a full window at the current band, four independent results in the last five raise the skill one band. Two assisted results in the last three step it down one eligible band, or offer extra guidance at the first band. A strong window at that first band removes extra guidance before another window can raise the band. A change starts a fresh evidence window. Fixed-level and legacy tasks appear in the report and stay outside Auto decisions. Some three-item rounds already in progress will finish at the band where they started. These thresholds are game tuning for choosing the next activity.
 
 Rescues alternate math and reading and ordinarily pick the eligible skill that has waited longest. One in six selection slots can prioritize a skill with recent help and another can review a recently independent skill. Under Auto, a prerequisite gets an introduction before its dependent skill enters rotation. An introduction or recorded activity is enough to count, and fixed settings can introduce a skill whose prerequisite is from another band. Rescues and village progression have no accuracy gates. Pebblebrook retains its original Auto band until it has evidence on at least three skills in that subject and a tuning change occurs. It then uses the lower median of the observed bands for new village tasks. The village band never writes back to individual skills.
+
+## Rain Bell tasks and saves
+
+The rain bell freezes its own tasks at the start of a storm. Its replay number selects the clue, mark order, helper layout and drop count. With a fixed level, the respective subject uses that band. In Auto, reading uses evidence from Story comprehension at Exploring, Missing words at Growing, or Initial-letter matching at Getting started, in that order. Math looks up Missing addends, Addition, then Counting, using the selected skill’s existing band and extra guidance. A fresh profile matches a printed initial and counts a few drops. The bell reads skill state without recording learning outcomes.
+
+Schema v6 stores the helper, action position or step, clue ID and order, drop task, decisions and assistance. It derives the wet pool from the number of awarded pairs and derives spendable materials from awards minus distinct built recipes. A failed ring or build write leaves the last committed progress in place. **Retry save** attempts the same transition. The workbench preview stays open until you build or go back. Authored weather clues and their answered review sheet are in [docs/rain-bell-review.md](docs/rain-bell-review.md).
 
 ## Reading content and adult review
 
@@ -68,6 +78,8 @@ Adult review checklist:
 | content/field_guide.json | Six friend stories and rescue-location clues |
 | ui/party.gd and ui/explorer_actor.tscn | Friends, wardrobe, guide pages and shared explorer rig |
 | core/walk_history.gd | Follower positions sampled along the leader’s path |
+| core/rain_bell.gd and content/rain_bell.json | Weather puzzle choices, replay, materials and validated clue content |
+| ui/rain_panel.gd and assets/rain/ | Weather and workbench panels, original scenery and prop art |
 | core/village.gd | Frozen village tasks, quest transitions and independent progress |
 | ui/pebblebrook.tscn and ui/village.gd | Editable village scene, walking, interaction and HUD |
 | core/save_store.gd | Schema validation, browser transfer, recovery and backup |
@@ -87,28 +99,27 @@ rsync -a --exclude .git --exclude .godot ./ "$isolated/project/"
 (
   cd "$isolated/project" || exit
   export HOME="$isolated/profile" XDG_DATA_HOME="$isolated/profile"
+  set -e
   godot --headless --import
   godot --headless --quit-after 3
-  godot --headless --script tests/smoke.gd
-  godot --headless --script tests/controls.gd
-  godot --headless --script tests/village.gd
-  godot --headless --script tests/village_controls.gd
-  godot --headless --script tests/explorer.gd
-  godot --headless --script tests/explorer_controls.gd
-  godot --headless --script tests/learning.gd
-  godot --headless --script tests/learning_controls.gd
+  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls
+  do
+    godot --headless --script "tests/${suite}.gd"
+  done
 )
 ```
 
 The rescue and village suites cover existing quests, saves and input. `tests/explorer.gd` covers every outfit combination, migration, guide entries, follower history and save continuity. `tests/explorer_controls.gd` drives Friends, Escape and keyboard focus, an outfit retry, Pebblebrook, a complete Clover rescue and both trails. In the isolated project, run `godot --script tests/explorer_controls.gd -- /absolute/path/to/existing/output-folder` to capture both window sizes during the graphical input test. The village-only suite also supports a screenshot folder. `tests/learning.gd` exercises deterministic selection, response styles, assistance windows, v4 snapshots, v5 validation and storage. Run `godot --script tests/learning_controls.gd -- /absolute/path/to/existing/output-folder` in a fresh isolated project to drive the report and practice with both input methods and capture 1280×800 and 960×600 windows.
 
+The weather model suite checks every helper and band combination, imports v1–v5, and round-trips a populated v6 profile. In a fresh isolated copy, run `godot --script tests/encounter_controls.gd -- /absolute/path/to/existing/output-folder` to capture the rain bell, Ripple’s channel, Luna’s light, bench and restored village at 1280×800 and 960×600.
+
 ## Five-minute family playtest
 
-1. Start a rescue. Make a wrong choice and try **Hint**, then leave it on that question and go to the map.
-2. In **Parent settings → Skill details**, select **Subtraction → Start 3 activities**. Give Clover some berries and count what remains. Use **Listen** once, then try **Hint** or a retry on another item. Try leaving and resuming after moving a berry.
-3. Read the round ending together. Check the subtraction row for the sample count, help categories and Pip practice source. Turn **Focus off** and check both subject level settings.
-4. Return to the map and choose **Resume**. Check the same prompt, choices and visible help. Finish the rescue when ready. Ask the child to show what they counted, and ask the adult whether they could decide what to practice next.
+1. Open **Village** and ask your child where the storm is. Walk to the rain bell and choose **Help** with Pip. Follow the two printed shapes to find the clapper.
+2. Read the spell clue and tap the matching object. Add drops, ring the bell and look for the wet pool. Try a miss or one extra drop and see whether the child can recover from the feedback.
+3. Go to the **Workbench**, place the reed and bead, and build one keepsake. Restart and find the same pool and keepsake. Tap the keepsake and see what it does.
+4. On a profile with another rescued companion, replay and use **Change helper**. Compare Ripple’s channels and Luna’s lantern when both friends are available.
 
 ## Open-source use
 
-Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.
+Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. The weather, materials and keepsake SVGs in `assets/rain/` were drawn for this milestone. The bell and chime sounds are original synthesized note sequences in `main.gd`. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.

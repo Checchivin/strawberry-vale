@@ -2,6 +2,8 @@ extends "res://ui/page.gd"
 
 const WalkHistory = preload("res://core/walk_history.gd")
 const Village = preload("res://core/village.gd")
+const Rain = preload("res://core/rain_bell.gd")
+const RainPanel = preload("res://ui/rain_panel.gd")
 const World = preload("res://ui/pebblebrook.tscn")
 const SPEED = 388.0
 const REACH = 66.0
@@ -9,7 +11,8 @@ const MOVE_KEYS = {KEY_LEFT:Vector2.LEFT, KEY_A:Vector2.LEFT,
 	KEY_RIGHT:Vector2.RIGHT, KEY_D:Vector2.RIGHT, KEY_UP:Vector2.UP,
 	KEY_W:Vector2.UP, KEY_DOWN:Vector2.DOWN, KEY_S:Vector2.DOWN}
 const NAMES = {"sign":"Read sign", "moon":"Moon", "sun":"Sun", "jar":"Check jar", "near_seeds":"Seeds",
-	"far_seeds":"Seeds", "cottage":"Cottage", "bridge":"Bridge"}
+	"far_seeds":"Seeds", "cottage":"Cottage", "bridge":"Bridge", "rain_bell":"Rain Bell",
+	"bench":"Workbench", "rain_chime":"Rain Chime", "lily_raft":"Lily Raft"}
 
 var v: Dictionary
 var world: Node2D
@@ -35,6 +38,7 @@ var next_step: Label
 var detail: Label
 var feedback: Label
 var keyboard: Label
+var weather_cue: Label
 var listen_button: Button
 var hint_button: Button
 var minus_button: Button
@@ -42,6 +46,14 @@ var move_button: Button
 var replay_button: Button
 var retry_button: Button
 var marks: Control
+var weather_panel: Control
+var weather_opener := ""
+var focus_modes := {}
+var pennant: Sprite2D
+var clapper: Sprite2D
+var raft_right := false
+var weather_tween: Tween
+var chime_tween: Tween
 
 func build():
 	v = d.village
@@ -68,7 +80,8 @@ func build():
 		points[id] = point
 		approaches[id] = point.position + point.get_node("Approach").position
 		var p: Vector2 = point.position
-		var b := btn("",p.x-55,p.y-76,110,116,walk_to.bind(id),TEAL)
+		var top := 64 if id == "bench" else 76
+		var b := btn("",p.x-55,p.y-top,110,top+40,walk_to.bind(id),TEAL)
 		b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("hover",skin(Color(1,0.97,0.68,0.16),PALE,19,0))
@@ -78,10 +91,21 @@ func build():
 		var plate := box(p.x-54,p.y+5,108,31,NAVY,PALE,12)
 		var caption := label(NAMES[id],p.x-54,p.y+5,108,31,18,CREAM)
 		targets[id] = [b,plate,caption]
+	pennant = Sprite2D.new()
+	pennant.texture = RainPanel.WEATHER_ART.pennant
+	pennant.position = points.lily_raft.get_node("Prop").position
+	pennant.scale = points.lily_raft.get_node("Prop").scale
+	points.lily_raft.add_child(pennant)
+	clapper = Sprite2D.new()
+	clapper.texture = RainPanel.WEATHER_ART.clapper
+	clapper.position = Vector2(0,-32)
+	clapper.scale = Vector2.ONE*0.33
+	points.rain_bell.add_child(clapper)
 	build_hud()
 	if Village.start(v, d.reading, d.math):
 		app.save(false)
 	refresh()
+	refresh_weather()
 	get_window().focus_exited.connect(cancel_input)
 
 func build_party():
@@ -107,11 +131,12 @@ func build_hud():
 	world.get_node("HUD/Header").add_theme_stylebox_override("panel",skin(NAVY,NAVY,0,0))
 	world.get_node("HUD/Instructions").add_theme_stylebox_override("panel",skin(CREAM,EDGE,23))
 	world.get_node("HUD/Actions").add_theme_stylebox_override("panel",skin(NAVY,PALE,23))
-	back()
-	label("Pebblebrook",204,13,520,67,47,CREAM,false,HORIZONTAL_ALIGNMENT_LEFT)
+	back().name = "VillageMap"
+	label("Pebblebrook",204,5,520,61,43,CREAM,false,HORIZONTAL_ALIGNMENT_LEFT)
+	weather_cue = label("",209,62,490,30,20,PALE,false,HORIZONTAL_ALIGNMENT_LEFT)
 	label("Arrows / WASD to walk  ·  E to interact",735,15,512,32,22,CREAM,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	keyboard = label("",682,49,565,33,22,PALE,false,HORIZONTAL_ALIGNMENT_RIGHT)
-	next_step = label("",44,658,712,32,24,TEAL,false,HORIZONTAL_ALIGNMENT_LEFT)
+	next_step = label("",44,658,712,35,24,TEAL,false,HORIZONTAL_ALIGNMENT_LEFT)
 	detail = label("",44,692,712,53,23,INK,true,HORIZONTAL_ALIGNMENT_LEFT)
 	feedback = label("",44,744,713,28,19,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
 	listen_button = btn("Listen",807,660,118,48,listen,PINE,21)
@@ -269,6 +294,17 @@ func replay():
 		refresh()
 
 func interact(id: String):
+	if is_instance_valid(weather_panel):
+		return
+	if id in ["rain_bell","bench"]:
+		open_weather(id)
+		return
+	if id == "rain_chime" and "chime" in d.rain.built:
+		play_chime()
+		return
+	if id == "lily_raft" and "raft" in d.rain.built:
+		sail_raft()
+		return
 	message = ""
 	var changed := false
 	var sound := 0
@@ -394,9 +430,14 @@ func cancel_input():
 	cancel_walk()
 
 func _input(event):
+	if is_instance_valid(weather_panel):
+		return
 	if event is InputEventKey:
 		var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 		if MOVE_KEYS.has(key):
+			if event.pressed and event.is_echo():
+				get_viewport().set_input_as_handled()
+				return
 			if event.pressed:
 				keys[key] = MOVE_KEYS[key]
 				cancel_walk()
@@ -411,12 +452,14 @@ func _input(event):
 			get_viewport().set_input_as_handled()
 
 func walk_on_ground(event: InputEvent, surface: Control):
+	if is_instance_valid(weather_panel):
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		path_to(surface.position + event.position)
 		surface.accept_event()
 
 func tick(delta: float):
-	if leader == null:
+	if leader == null or is_instance_valid(weather_panel):
 		return
 	var old := leader.position
 	var axis := Vector2.ZERO
@@ -451,6 +494,8 @@ func tick(delta: float):
 		draw_pet(follow_pet,previous,follower.position)
 	else:
 		draw_pet(leader_pet,old,leader.position)
+	if d.motion and world.get_node("Weather/Gust").visible:
+		world.get_node("Weather/Gust").position.x = 772+sin(clock*1.8)*5
 	update_keyboard()
 
 func draw_pet(sprite: Sprite2D, before: Vector2, after: Vector2):
@@ -459,3 +504,93 @@ func draw_pet(sprite: Sprite2D, before: Vector2, after: Vector2):
 	sprite.position.y = -32.0
 	if d.motion and not before.is_equal_approx(after):
 		sprite.position.y -= absf(sin(clock*16))*5
+
+
+func refresh_weather():
+	var rain: Dictionary = d.rain
+	var e: Dictionary = rain.encounter
+	var wet := Rain.restored(rain)
+	var gust: bool = not wet or e.get("stage","calm") != "calm"
+	world.get_node("Weather/DryPool").visible = not wet
+	world.get_node("Weather/WetPool").visible = wet
+	world.get_node("Weather/Gust").visible = gust
+	world.get_node("Weather/Calm").visible = not gust
+	clapper.visible = e.get("stage","find") in ["drops","calm"]
+	if gust:
+		weather_cue.text = "Follow the little storm to the Rain Bell"
+	else:
+		weather_cue.text = "The little pool is full"
+	points.rain_chime.visible = "chime" in rain.built
+	points.lily_raft.visible = "raft" in rain.built
+	for id in ["rain_chime","lily_raft"]:
+		for widget in targets[id]:
+			widget.visible = points[id].visible
+	if rain.raft_friend >= 0:
+		pennant.modulate = Color(RainPanel.FRIEND_COLORS[rain.raft_friend])
+
+func open_weather(id: String):
+	cancel_input()
+	app.stop_speech()
+	weather_opener = id
+	for child in get_children():
+		if child is Button:
+			focus_modes[child] = child.focus_mode
+			child.focus_mode = Control.FOCUS_NONE
+	world.get_node("Actors").hide()
+	weather_panel = RainPanel.new()
+	add_child(weather_panel)
+	weather_panel.open(self,"bell" if id == "rain_bell" else "bench")
+
+func close_weather():
+	if not is_instance_valid(weather_panel):
+		return
+	app.stop_speech()
+	cancel_input()
+	var old := weather_panel
+	remove_child(old)
+	old.queue_free()
+	weather_panel = null
+	for child in focus_modes:
+		child.focus_mode = focus_modes[child]
+	focus_modes.clear()
+	world.get_node("Actors").show()
+	refresh()
+	targets[weather_opener][0].grab_focus()
+
+func dismiss() -> bool:
+	if not is_instance_valid(weather_panel):
+		return false
+	close_weather()
+	return true
+
+func play_chime():
+	var prop: Sprite2D = points.rain_chime.get_node("Prop")
+	weather_cue.text = "The Rain Chime rings!"
+	app.chime(5)
+	if is_instance_valid(chime_tween):
+		chime_tween.kill()
+	prop.modulate = Color("#ffe3a8")
+	if d.motion:
+		chime_tween = create_tween()
+		for angle in [0.22,-0.18,0.11,0.0]:
+			chime_tween.tween_property(prop,"rotation",angle,0.15)
+		chime_tween.parallel().tween_property(prop,"modulate",Color.WHITE,0.35)
+	else:
+		prop.rotation = 0
+	refresh()
+
+func sail_raft():
+	var prop: Sprite2D = points.lily_raft.get_node("Prop")
+	var shore := Vector2(35 if not raft_right else -33,-26)
+	raft_right = not raft_right
+	weather_cue.text = "The Lily Raft reached the %s shore." % ("right" if raft_right else "left")
+	if is_instance_valid(weather_tween):
+		weather_tween.kill()
+	if d.motion:
+		weather_tween = create_tween().set_parallel()
+		weather_tween.tween_property(prop,"position",shore,0.78).set_trans(Tween.TRANS_SINE)
+		weather_tween.tween_property(pennant,"position",shore,0.78).set_trans(Tween.TRANS_SINE)
+	else:
+		prop.position = shore
+		pennant.position = shore
+	refresh()

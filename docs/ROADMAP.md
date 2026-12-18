@@ -38,11 +38,13 @@ Schema v5 stores versioned task recipes and partial responses in the same slot. 
 
 **Family exit test** — Pause after a miss and Hint, then finish three subtraction activities with a companion. Read the subtraction report and turn focus off. Resume the original rescue with the same help and choices. Combat, crafting and new regions remain later milestones.
 
-## 0.6 • cooperative encounters and world building
+## 0.6 • The Rain Bell of Pebblebrook
 
-Give companions distinct actions. Ripple can fill a dry pool. Luna can reveal words at night. Each encounter offers a short decision and a visible outcome. Introduce turn-based challenges against original mischievous weather spirits. Use math for spell strength and reading to select a helpful action. Retrying costs nothing. Add a small crafting bench where the player combines earned materials for permanent village upgrades.
+Rumblebud has lost the rain bell’s clapper. Pip can find it on a fresh map. Other rescued friends bring their own actions. Read a spell clue, charge the bell with drops, and watch the pool refill. The first two storms earn pairs of local materials for a Rain Chime and a Lily Raft. Keepsakes and the wet pool survive replays.
 
-**Exit test** — Two different companions can resolve the same encounter in different ways. A child can switch between exploring, crafting and learning without paid gates or waiting timers.
+Schema v6 keeps the encounter separate from the lantern, rescue and practice sessions. Tasks use the current subject settings when a storm begins, then keep those choices while paused. The bell and workbench award and spend whole pairs in validated save transitions. New weather clues are pending adult review. The [review sheet](rain-bell-review.md) and README describe the tasks, art credits and test commands.
+
+**Family exit test** — Follow the storm with Pip, refill the pool, build a keepsake and find it after restarting. Replay using a second companion to see a different action. Multiplayer, equipment systems and broader combat remain later work.
 
 ## 0.7 • a second region and content tools
 
