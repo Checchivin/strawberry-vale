@@ -1,5 +1,7 @@
 extends "res://ui/page.gd"
 
+const Picnic = preload("res://core/picnic.gd")
+const NOTES = preload("res://core/adventure_notes.gd")
 const Catalogue = preload("res://core/catalogue.gd")
 const Learning = preload("res://core/learning.gd")
 const PAGE_SIZE = 4
@@ -15,6 +17,8 @@ class DialogInput extends Node:
 var status: Label
 var file_picker: FileDialog
 var dialog: ConfirmationDialog
+var confirmation_serial := 0
+var backdrop_dim: ColorRect
 var candidate := {}
 
 func build():
@@ -24,7 +28,7 @@ func build():
 	backdrop(false,0.47)
 	back()
 	heading("Parent settings")
-	btn("Sound on" if d.sound else "Sound off",1061,23,194,59,toggle_sound,NAVY,23)
+	btn("Sound on" if d.sound else "Sound off",1061,23,194,59,toggle_sound,NAVY,23).name = "SoundToggle"
 	box(63,107,1154,654)
 	for i in 2:
 		var who: String = ["math","reading"][i]
@@ -57,15 +61,20 @@ func build():
 		var totals: Array = village[subject.to_lower()+"_totals"]
 		label("%s  •  %d independent  ·  %d assisted" % [subject,totals[0],totals[1]],106+i*560,511,507,30,20)
 	label("Hints and incorrect checks or basket choices count as assisted.",104,544,1072,26,19)
-	label("Pebblebrook uses the fixed band or its own summary of Auto bands.",106,586,1068,27,19,INK)
-	status = label("Progress saves on this device. Import accepts Starberry browser saves.",92,613,1096,31,20,TEAL,true)
+	if app.store.warning.is_empty():
+		label("Pebblebrook uses the fixed band or its own summary of Auto bands.",106,586,1068,27,19,INK)
+		status = label("Progress saves on this device. Import accepts Starberry browser saves.",92,613,1096,31,20,TEAL,true)
+	else:
+		label(app.store.warning,102,583,1076,31,18,PINE,true).name = "RecoveryNotice"
+		status = label("Use a separate copy to check your backup.",92,614,1096,31,19,TEAL,true)
 	if not app.notice.is_empty():
 		status.text = app.notice
 		app.notice = ""
-	btn("Import save",104,654,245,63,pick.bind(false),NAVY,23)
-	btn("Export save",374,654,245,63,pick.bind(true),NAVY,23)
+	btn("Import save",104,654,245,63,pick.bind(false),NAVY,23).name = "ImportProfile"
+	var save_text := "Export save" if app.store.warning.is_empty() else "Save a separate copy"
+	btn(save_text,374,654,245,63,pick.bind(true),NAVY,20).name = "ExportProfile"
 	btn("Motion on" if d.motion else "Motion off",644,654,245,63,toggle_motion,NAVY,23).name = "MotionToggle"
-	btn("Start over",914,654,245,63,confirm.bind(true),Color("#f6dcad"),23).name = "ResetProfile"
+	btn("Reset sample" if app.playtest_mode != "" else "Start over",914,654,245,63,confirm.bind(true),Color("#f6dcad"),23).name = "ResetProfile"
 
 func cycle(who: String):
 	var s: Dictionary = d[who]
@@ -175,7 +184,7 @@ func controller_scope() -> Node:
 
 func dismiss() -> bool:
 	if is_instance_valid(dialog) and dialog.visible:
-		dialog.hide()
+		dismiss_confirmation()
 		return true
 	if app.route == "skills":
 		app.go("parents","SkillDetails")
@@ -190,6 +199,10 @@ func pick(exporting: bool):
 	file_picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE if exporting else FileDialog.FILE_MODE_OPEN_FILE
 	file_picker.filters = PackedStringArray(["*.json ; Starberry save"])
 	file_picker.use_native_dialog = true
+	if app.playtest_mode != "" or app.store.warning != "":
+		var folder: String = app.store.backup_folder()
+		if DirAccess.make_dir_recursive_absolute(folder) == OK:
+			file_picker.current_dir = ProjectSettings.globalize_path(folder)
 	if exporting:
 		file_picker.current_file = "Starberry-Godot.json"
 	file_picker.file_selected.connect(selected.bind(exporting))
@@ -199,44 +212,128 @@ func selected(path: String, exporting: bool):
 	if exporting:
 		if not path.to_lower().ends_with(".json"):
 			path += ".json"
-		var ok: bool = app.store.store(d,path)
-		status.text = "Copy saved." if ok else "Could not save there. Try another folder."
+		if app.store.managed_path(path):
+			status.text = "Choose a separate filename for your backup."
+			return
+		var output: String = app.store.canonical_path(path)
+		var ok: bool = not output.is_empty() and app.store.store(d,output)
+		status.text = "Copy saved. You can preview it using Import save." if ok else "Could not save there. Try another folder."
 	else:
-		candidate = app.store.read(path)
-		if candidate.is_empty():
+		var incoming: Dictionary = app.store.read(path)
+		if incoming.is_empty():
+			dismiss_confirmation()
 			status.text = "That file could not be read. Current progress is unchanged."
 		else:
+			candidate = incoming
 			confirm(false)
 
+func profile_summary(profile: Dictionary) -> String:
+	var rescued: int = 5-profile.wins.count(0)
+	var paused := NOTES.paused(profile).size()
+	var detail := "Ready to explore."
+	if not profile.picnic.done.is_empty():
+		detail = profile.picnic.done.scene.capitalize()+" picnic."
+	elif profile.marsh.concert != "":
+		detail = profile.marsh.concert.capitalize()+" leads the Moonbridge concert."
+	elif not profile.picnic.active.is_empty():
+		var round_data: Dictionary = profile.picnic.active
+		if round_data.step in ["share","scene"]:
+			var plates := Picnic.plates(round_data)
+			detail = "Picnic table: %d for Pip and %d on the leaf plate." % plates
+		else:
+			detail = "Picnic table: Place card waiting."
+	elif not profile.run.is_empty():
+		detail = "Rescue "+model.FRIENDS[profile.run.id]+" is waiting."
+	return "%d %s  ·  %d friends home  ·  %d paused
+%s" % [
+		profile.stars,"star" if profile.stars == 1 else "stars",rescued,paused,detail]
+
 func confirm(reset: bool):
-	var text := "Start over with no stars or friends?" if reset else "Load this save with %d stars?" % candidate.stars
+	var incoming: Dictionary = app.reset_profile() if reset else candidate
+	if incoming.is_empty():
+		status.text = "The sample could not be loaded. Your current progress is unchanged."
+		return
+	if is_instance_valid(dialog):
+		dialog.hide()
+		dialog.queue_free()
+	candidate = incoming
+	confirmation_serial += 1
+	var serial := confirmation_serial
 	var popup := ConfirmationDialog.new()
 	dialog = popup
+	if not is_instance_valid(backdrop_dim):
+		backdrop_dim = ColorRect.new()
+		backdrop_dim.color = Color(0.04,0.1,0.16,0.43)
+		rect(backdrop_dim,0,0,1280,800)
+		backdrop_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(popup)
 	app.navigation.reset_context()
 	var relay := DialogInput.new()
 	relay.receive = app.navigation.event
 	popup.add_child(relay)
-	popup.title = "Replace progress?"
-	popup.dialog_text = text+"\nThis will replace your current progress."
-	popup.ok_button_text = "Start over" if reset else "Load save"
-	popup.confirmed.connect(replace.bind(reset))
-	popup.popup_centered(Vector2i(480,190))
+	popup.title = ("Reset " if reset else "Preview backup · ")+app.profile_label()
+	popup.dialog_text = "Current · %s
+%s
+
+%s
+%s" % [
+		app.profile_label(),profile_summary(d),"After reset" if reset else "Incoming backup",profile_summary(incoming)]
+	popup.ok_button_text = ("Reset sample" if app.playtest_mode != "" else "Start over") if reset else "Import backup"
+	popup.dialog_hide_on_ok = false
+	popup.get_label().add_theme_font_override("font",FONT)
+	popup.get_label().add_theme_font_size_override("font_size",20)
+	style_confirmation_button(popup.get_cancel_button(),TEAL)
+	style_confirmation_button(popup.get_ok_button(),NAVY)
+	popup.confirmed.connect(finish_confirmation.bind(incoming,popup,serial),CONNECT_DEFERRED)
+	popup.canceled.connect(dismiss_confirmation)
+	popup.close_requested.connect(dismiss_confirmation)
+	popup.popup_centered(Vector2i(680,302))
 	focus_confirmation.call_deferred(popup)
+
+func finish_confirmation(incoming: Dictionary, popup: ConfirmationDialog, serial: int):
+	if app.current == self and dialog == popup and popup.visible and serial == confirmation_serial:
+		commit_profile(incoming,popup)
+
+func style_confirmation_button(button: Button, fill: Color):
+	button.custom_minimum_size = Vector2(152,42)
+	button.add_theme_font_override("font",FONT)
+	button.add_theme_font_size_override("font_size",19)
+	button.add_theme_stylebox_override("normal",skin(fill,PALE,9,0))
+	button.add_theme_stylebox_override("hover",skin(fill.lightened(0.12),PALE,9,0))
+	button.add_theme_stylebox_override("pressed",skin(fill.darkened(0.1),PALE,9,0))
+	var focus := skin(Color.TRANSPARENT,Color("#37dfff"),9,0)
+	focus.set_border_width_all(5)
+	button.add_theme_stylebox_override("focus",focus)
 
 func focus_confirmation(popup: ConfirmationDialog):
 	if is_inside_tree() and is_instance_valid(popup) and popup.is_inside_tree() and popup.visible:
 		popup.get_cancel_button().grab_focus()
 
+func dismiss_confirmation():
+	confirmation_serial += 1
+	candidate = {}
+	if is_instance_valid(dialog) and dialog.visible:
+		dialog.hide()
+	if is_instance_valid(backdrop_dim):
+		remove_child(backdrop_dim)
+		backdrop_dim.queue_free()
+		backdrop_dim = null
+
 func replace(reset: bool):
-	if app.current != self:
-		return
-	var incoming: Dictionary = model.fresh() if reset else candidate
+	if app.current == self:
+		commit_profile(app.reset_profile() if reset else candidate,dialog)
+
+func commit_profile(incoming: Dictionary, popup: ConfirmationDialog):
 	if not incoming.is_empty() and app.store.store(incoming):
-		candidate = {}
+		dismiss_confirmation()
 		app.save_pending = false
 		app.notice = ""
+		app.store.warning = ""
 		model.data = incoming
 		app.go("map")
 	else:
 		status.text = "Could not save the change. Your current game is still open."
+		if is_instance_valid(popup):
+			popup.title = "Could not save · "+app.profile_label()
+			popup.ok_button_text = "Retry save"
+			focus_confirmation.call_deferred(popup)

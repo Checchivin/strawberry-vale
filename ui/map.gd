@@ -7,20 +7,22 @@ const BOOKMARK = preload("res://assets/bookmark.svg")
 
 const SPOTS = [Vector2(232,574),Vector2(622,546),Vector2(1056,475),Vector2(680,337),Vector2(328,220),Vector2(1005,155)]
 const NEIGHBORS = {
-	"PlayEntry":["GardenEntry","MarshEntry","TrailsEntry",""],
-	"GardenEntry":["","GardenHome","PlayEntry",""],
-	"GardenHome":["","FriendsEntry","Site1","GardenEntry"],
-	"MarshEntry":["Site1","AdventuresEntry","VillageEntry","PlayEntry"],
-	"TrailsEntry":["PlayEntry","VillageEntry","",""],
-	"VillageEntry":["MarshEntry","ParentsEntry","","TrailsEntry"],
-	"AdventuresEntry":["FriendsEntry","","ParentsEntry","MarshEntry"],
-	"FriendsEntry":["","","AdventuresEntry","GardenHome"],
-	"ParentsEntry":["AdventuresEntry","","","VillageEntry"],
-	"Site1":["GardenHome","AdventuresEntry","MarshEntry","PlayEntry"],
-	"Site2":["Site1","AdventuresEntry","VillageEntry","MarshEntry"],
-	"Site3":["Site1","AdventuresEntry","Site2","MarshEntry"],
-	"Site4":["FriendsEntry","AdventuresEntry","Site3","Site1"],
-	"Site5":["AdventuresEntry","ParentsEntry","VillageEntry","Site2"]
+	"PlayEntry":[["GardenEntry"],["MarshEntry"],["TrailsEntry"],[]],
+	"GardenEntry":[[],["GardenHome"],["PlayEntry"],[]],
+	"GardenHome":[[],["FriendsEntry"],["Site1"],["GardenEntry"]],
+	"MarshEntry":[["Site1"],["AdventuresEntry"],["VillageEntry"],["PlayEntry"]],
+	"TrailsEntry":[["PlayEntry"],["VillageEntry"],[],[]],
+	"VillageEntry":[["MarshEntry"],["ParentsEntry"],[],["TrailsEntry"]],
+	"AdventuresEntry":[["FriendsEntry"],[],["ParentsEntry"],["MarshEntry"]],
+	"FriendsEntry":[[],[],["AdventuresEntry"],["GardenHome"]],
+	"ParentsEntry":[["AdventuresEntry"],[],[],["VillageEntry"]],
+	# From Pebble Bridge the painted path reaches Mushroom Hill to the east,
+	# then bends northwest to Crystal Gate and Blossom Tree before Star Tower.
+	"Site1":[["GardenHome"],["Site3","AdventuresEntry"],["Site2","MarshEntry"],["PlayEntry"]],
+	"Site2":[["Site3","Site1"],["Site5","AdventuresEntry"],["VillageEntry"],["MarshEntry"]],
+	"Site3":[["Site4","Site1"],["Site4","AdventuresEntry"],["Site2"],["Site1"]],
+	"Site4":[["FriendsEntry"],["AdventuresEntry"],["Site5","Site3"],["Site3"]],
+	"Site5":[["Site4","AdventuresEntry"],["ParentsEntry"],["ParentsEntry"],["Site2"]]
 }
 var status: Label
 var input_hint: Label
@@ -95,9 +97,11 @@ func draw_site(i: int,next: int,count: int):
 	b.tooltip_text = "Visit "+tag
 	if locked:
 		b.focus_mode = Control.FOCUS_NONE
+		b.set_meta("pointer_only",true)
 	var hit := btn("",p.x-44,p.y-46,88,80,site.bind(i,id),tint)
 	hit.name = "GardenPortrait" if i == 0 else "SitePortrait%d" % i
 	hit.focus_mode = Control.FOCUS_NONE
+	hit.set_meta("pointer_only",true)
 	hit.tooltip_text = tag
 	hit.accessibility_name = tag
 	if i == 0:
@@ -128,13 +132,8 @@ func tile(text: String,subtitle: String,x,y,w,h,id: String,destination: String,a
 func wire_neighbors():
 	for id in NEIGHBORS:
 		var origin: Button = get_node_or_null(id)
-		if origin == null or origin.focus_mode == Control.FOCUS_NONE:
-			continue
-		for side in 4:
-			var target: Button = get_node_or_null(NEIGHBORS[id][side]) if NEIGHBORS[id][side] != "" else null
-			if target == null or target.focus_mode == Control.FOCUS_NONE:
-				target = get_node("PlayEntry")
-			origin.set_focus_neighbor(side,origin.get_path_to(target))
+		if origin != null and origin.focus_mode != Control.FOCUS_NONE:
+			link_focus(origin,NEIGHBORS[id])
 
 func tick(_delta: float):
 	if input_hint != null:

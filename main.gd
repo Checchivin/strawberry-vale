@@ -3,6 +3,7 @@ extends Control
 const Navigation = preload("res://ui/navigation.gd")
 const NOTES = preload("res://core/adventure_notes.gd")
 const Adventure = preload("res://core/adventure.gd")
+const Playtest = preload("res://core/playtest.gd")
 const Store = preload("res://core/save_store.gd")
 const Explorer = preload("res://core/explorer.gd")
 const PartyPage = preload("res://ui/party.gd")
@@ -20,6 +21,7 @@ const FocusedPractice = preload("res://ui/focused_practice.gd")
 const ParentsPage = preload("res://ui/parents.gd")
 var model := Adventure.new()
 var store := Store.new()
+var playtest_mode := ""
 var current
 var route := ""
 var route_from := ""
@@ -56,14 +58,35 @@ func _ready():
 	navigation.attach(self)
 	get_window().focus_exited.connect(release_controls)
 	Input.joy_connection_changed.connect(joy_connection)
+	if playtest_mode == "":
+		playtest_mode = Playtest.mode_from(OS.get_cmdline_user_args())
+	if playtest_mode != "" and not Playtest.LABELS.has(playtest_mode):
+		printerr("Choose either Sample adventure or Controller check.")
+		get_tree().quit(2)
+		return
+	var ready := true
+	if playtest_mode != "":
+		ready = store.select_playtest(playtest_mode)
+		print(profile_label()+": "+ProjectSettings.globalize_path(store.slot))
 	model.data = store.restore()
+	if playtest_mode != "" and not store.has_profile():
+		var seed := Playtest.seed(store,playtest_mode)
+		if ready and not seed.is_empty() and store.store(seed):
+			model.data = store.read(store.slot)
+		else:
+			store.warning = "Could not start this sample. Check the playtest folder or import a backup."
 	add_child(player)
 	for notes in [[523,659],[659,784,988],[392,330],[523,659,784,1046,1318],[392,587,784,698],[880,1175,988,1319]]:
 		melodies.append(make_bell(notes))
 	go("map")
 	if store.warning != "":
-		notice = store.warning
 		go("parents")
+
+func profile_label() -> String:
+	return Playtest.LABELS.get(playtest_mode,"Family adventure")
+
+func reset_profile() -> Dictionary:
+	return model.fresh() if playtest_mode == "" else Playtest.seed(store,playtest_mode)
 
 func release_controls():
 	navigation.held.clear()
@@ -109,6 +132,9 @@ func go(dest: String, focus_name := ""):
 	current.setup(self)
 	add_child(current)
 	current.build()
+	if playtest_mode != "":
+		current.box(538,2,204,24,Color("#19374b"),Color("#ffdf8a"),8)
+		current.label(profile_label(),538,1,204,24,15,Color("#fff8dd")).name = "PlaytestBadge"
 	if save_pending and route != "village":
 		show_save_error()
 	if dest == "map" and focus_name == "":

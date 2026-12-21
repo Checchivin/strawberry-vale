@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="ALL" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="0ef203b9-00a7-42f0-be93-6649b5af8124" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/save_store.gd" beforeDir="false" afterPath="$PROJECT_DIR$/core/save_store.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/ROADMAP.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/ROADMAP.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/export_presets.cfg" beforeDir="false" afterPath="$PROJECT_DIR$/export_presets.cfg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.gd" beforeDir="false" afterPath="$PROJECT_DIR$/main.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project.godot" beforeDir="false" afterPath="$PROJECT_DIR$/project.godot" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/explorer.gd" beforeDir="false" afterPath="$PROJECT_DIR$/tests/explorer.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/village.gd" beforeDir="false" afterPath="$PROJECT_DIR$/tests/village.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/build-macos.sh" beforeDir="false" afterPath="$PROJECT_DIR$/tools/build-macos.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/adventures.gd" beforeDir="false" afterPath="$PROJECT_DIR$/ui/adventures.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/map.gd" beforeDir="false" afterPath="$PROJECT_DIR$/ui/map.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/page.gd" beforeDir="false" afterPath="$PROJECT_DIR$/ui/page.gd" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ui/parents.gd" beforeDir="false" afterPath="$PROJECT_DIR$/ui/parents.gd" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MacroExpansionManager">
+    <option name="directoryName" value="FXDdTfqc" />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 5,
+  "fromUser": false
+}]]></component>
+  <component name="ProjectId" id="3NkhHoKLpaAKQf2jJWCe1NHtLai" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.rust.reset.selective.auto.import": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/vincentchechi/Projects/strawberry-vale",
+    "nodejs_package_manager_path": "npm",
+    "org.rust.first.attach.projects": "true"
+  }
+}]]></component>
+  <component name="RustProjectSettings">
+    <option name="toolchainHomeDirectory" value="$USER_HOME$/.cargo/bin" />
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="0ef203b9-00a7-42f0-be93-6649b5af8124" name="Changes" comment="" />
+      <created>1797796888055</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1797796888055</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

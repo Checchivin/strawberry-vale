@@ -74,6 +74,14 @@ The painted map selects the current rescue when the game opens. My Adventures ha
 
 The Mac playtest adds directional focus and controller support through gameplay, plus a reproducible private export. Schema v9 and the local save slot carry forward. The first Mac launch and the family’s independent playtest are separate checks. Physical gamepad and second-device observations belong with the family’s 1.0 decision.
 
+## 0.9.1 • Family release candidate
+
+The save writer keeps validated recovery copies in place until a replacement is ready to commit. Parent settings explains recovery and compares incoming backups with the active profile before import. Schema v9 and the normal slot carry forward.
+
+The painted rescue path and Continue footer have explicit directional links. The private Mac launcher opens either the paused picnic and rescue sample or a fully rescued controller check in separate persistent slots. The family card asks the child to find both activities again and use a controller to choose two painted destinations.
+
+The release candidate can be tried alongside the family save. Physical controller, second-device, live narration and independent family results remain separate from the software checks. The family decides when to call it 1.0.
+
 ## 1.0 • family release
 
 Target the Mac used at home first. Validate an exported app on a second device, offline operation, controller and keyboard navigation, text size, speech fallback and save restoration. Test web and tablet exports separately before promising parity. Keep save migration fixtures with every release. Document art sources and licenses before publishing. A future cooperative mode can start with two people sharing one screen. Online play would require its own privacy and safety design.

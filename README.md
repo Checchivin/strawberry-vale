@@ -1,4 +1,4 @@
-# Starberry Vale 0.9.0
+# Starberry Vale 0.9.1
 
 A family learning adventure in Godot 4. Pip and five friends explore a valley where numbers and words bring back the stars. This is the editable Godot project. The original browser game remains a separate edition. There are no accounts, purchases, ads, analytics or external dependencies in the game.
 
@@ -27,35 +27,32 @@ The map opens with **Play**, **Resume** or **Replay** selected for the current r
 
 Switch input methods as you play. A controller press submits once, and a held stick stops carrying movement into a new screen. The Mac’s native file picker for importing or exporting a save uses the system’s usual keyboard or pointer controls.
 
-## Build a private Mac copy
+## Open the private Mac playtest
 
-Install the matching macOS export template for the installed Godot 4.7 editor. The preset builds a universal archive with local signing. It includes the art, bundled Nunito license, content and scenes. The output stays on your Mac.
+In the local build folder, double-click **Play Starberry Vale.command** and choose **Start sample adventure**. The next time, choose **Resume sample**. Use **Open backup folder** to find your test copies. Choose **Controller check** for a separate practice profile with all five friends home. Keep the launcher beside **Starberry Vale.app**.
+
+The game shows **Sample adventure** or **Controller check** when one is active. Each has its own persistent slot under `~/Library/Application Support/Godot/app_userdata/Starberry Vale/Playtest/`. The default app launch still opens the normal game. **Reset sample** requires confirmation and restores the selected test profile to its starting point. The controller check and sample have separate saves and backups.
+
+To check a backup, use **Parent settings → Export save**, then **Import save** to preview that copy. Compare the current and incoming stars, friends, paused activities and one keepsake or task. Cancel keeps your current profile. After recovery, **Save a separate copy** offers the same export to a new file. The game retains unreadable originals when all available copies fail validation.
+
+### Build the local Mac folder
+
+Install the macOS export templates that match the Godot 4.7 stable editor. Run this from the source project root.
 
 ```sh
 output=$(mktemp -d /private/tmp/starberry-playtest.XXXXXX)
 sh tools/build-macos.sh "$output"
 ```
 
-Set `GODOT_BIN` to a different Godot executable or `STARBERRY_TEMPLATES` to the directory containing its matching `version.txt` and `macos.zip`. The script uses a disposable project copy, isolated editor home and an output folder outside the checkout. Diagnostic logs are beside **Starberry Vale.zip**.
+The script builds in a disposable project copy and writes a private universal ZIP, an unpacked app, the launcher and verification logs outside the checkout. A folder with an existing archive is refused. Set `GODOT_BIN` to a different editor executable or `STARBERRY_TEMPLATES` to the folder containing its matching `version.txt` and `macos.zip`.
 
-Run the family test with a new local profile. The following commands unpack an archive built above into a temporary folder, install a synthetic save there and launch the bundle with that folder as its home. Run them from the source project root. The family’s existing slot stays outside this test.
-
-```sh
-playtest=$(mktemp -d /private/tmp/starberry-family.XXXXXX)
-profile="$playtest/home/Library/Application Support/Godot/app_userdata/Starberry Vale"
-mkdir -p "$profile" "$playtest/xdg"
-ditto -x -k "$output/Starberry Vale.zip" "$playtest"
-cp tests/fixtures/family-pickup-v9.json "$profile/vale-v2.json"
-env HOME="$playtest/home" XDG_DATA_HOME="$playtest/xdg"   "$playtest/Starberry Vale.app/Contents/MacOS/Starberry Vale"
-```
-
-Quit the game and repeat only the launch command to check that the test save resumes. In the isolated game, use **Parent settings → Export save** for a copy, then import that copy using the confirmation screen. Physical controller mapping and second-device play are separate family checks.
+For a terminal launch of an already-built sample, run the app executable with `-- --sample-adventure` or `-- --controller-check`. The sample argument is checked before the save is opened. Use a disposable HOME and XDG_DATA_HOME when running the automated suites.
 
 ## Bring over browser progress
 
 Open the original game in the same browser and file location where you played. Select the gear and **Save a copy**. In Godot, run the project, click the gear, choose **Import save**, select that JSON and review the star total before confirming. Import replaces the active Godot profile. Use **Export save** first if you want to keep an existing Godot profile too.
 
-Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.9.0 writes schema v9 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v8 start with an unset picnic. Godot v8 imports keep the Moonbridge, concert and miniature practice. Browser v1 through Godot v7 start with an untouched marsh. Godot v7 imports keep the entire Firefly Post adventure. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
+Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.9.1 writes schema v9 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v8 start with an unset picnic. Godot v8 imports keep the Moonbridge, concert and miniature practice. Browser v1 through Godot v7 start with an untouched marsh. Godot v7 imports keep the entire Firefly Post adventure. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
 
 The companion ID, play mode and outfit are saved separately. The Leaf Badge and Lantern Pin unlock directly from rescue and village progress. Validated temporary files and backups protect the last working profile. If an outfit write fails, **Retry** keeps the draft available and **Cancel** discards it. If a progress or village write fails, use **Retry save**. A browser never receives updates from Godot.
 
@@ -179,7 +176,7 @@ rsync -a --exclude .git --exclude .godot ./ "$isolated/project/"
   set -e
   godot --headless --import
   godot --headless --quit-after 3
-  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls moonbridge marsh_controls garden garden_controls resume resume_controls controller_controls
+  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls moonbridge marsh_controls garden garden_controls resume resume_controls controller_controls recovery navigation_reachability sample_profile
   do
     godot --headless --script "tests/${suite}.gd"
   done
@@ -200,21 +197,23 @@ In an isolated project, run `godot --script tests/marsh_controls.gd -- /absolute
 
 Run `godot --headless --script tests/content_validation.gd -- res://content/starlight_picnic.json` to validate picnic content. In an isolated copy, run `godot --script tests/garden_controls.gd -- /absolute/path/to/existing/output-folder` for the graphical garden journeys. The Moonbridge suites cover all 81 changes after the first miniature and a Parent settings → workshop trip.
 
-## Five-minute Pick Up and Play family card
+## Five-minute family card
 
-Use the synthetic profile above, with Clover’s rescue and a picnic paused. Hand over the controls once the map opens.
+1. Open the launcher and choose **Start sample adventure**. Ask the child to find Pip’s picnic, move one berry and show what changed.
+2. Ask them to return to Clover’s rescue and show which help is still visible.
+3. Quit. Choose **Resume sample** and let them find both activities again.
+4. Separately choose **Controller check**. Ask whether they can select Mushroom Hill and Blossom Tree with the controller.
+5. In the sample, export a backup and preview it with **Import save**. Check the profile label and compare the two summaries.
 
-1. Ask the child to find the picnic and move one berry.
-2. Ask them to find Clover’s rescue and show what stayed the same.
-3. Quit and relaunch the same test profile. Let the child find both tasks again.
+What was easy ___________________________________________
 
 Where they hesitated ______________________________________
 
-What they tried ___________________________________________
-
 Whether an adult needed to point ___________________________
 
-Keep notes on your device. The earlier Pebblebrook storm and keepsake pass is the only confirmed family result.
+Controller choices and backup observations ___________________
+
+Keep notes on your device. The earlier Pebblebrook storm and keepsake pass is the only confirmed family result. Adult content review is still pending.
 
 ## Five-minute garden family card
 
@@ -254,7 +253,7 @@ Finding the concert after restarting ____________________
 
 **Delivery observation** ____________________
 
-Run `godot --resolution 1280x800 --script tests/resume_controls.gd -- /absolute/path/to/screens` in the isolated project for screenshots. Repeat with `960x600` and with `tests/controller_controls.gd`. The controller suite sends synthetic events through the game window.
+Run `godot --resolution 1280x800 --script tests/resume_controls.gd -- /absolute/path/to/screens` in the isolated project for screenshots. Repeat with `960x600` and with `tests/controller_controls.gd`. The controller suite sends synthetic events through the game window. For release-candidate screens, use the same command with `tests/navigation_reachability.gd` and `tests/sample_profile.gd` at both sizes. Both suites use synthetic profiles, and the sample isolation suite uses a nested test directory even within the disposable home.
 
 ## Open-source use
 

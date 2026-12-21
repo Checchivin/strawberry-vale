@@ -206,6 +206,7 @@ func app_profiles():
 	var popup: ConfirmationDialog = app.current.get_child(-1)
 	popup.confirmed.emit()
 	popup.confirmed.emit()
+	await process_frame
 	check(model.data == before and model.question() == question,"confirmed import, repeated callback and restored pending question")
 	var live_path := store.slot
 	store.slot = live_path+"/missing/save.json"

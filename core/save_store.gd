@@ -286,46 +286,163 @@ func _practice(r: Dictionary, model: Adventure) -> Dictionary:
 		return {}
 	return round_data
 
+const MAX_BYTES = 150000
+const LIVE_FILE = "vale-v2.json"
+const PLAYTEST_FOLDERS = {"sample":"Playtest/Sample adventure","controller":"Playtest/Controller check"}
+
 func read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open(path,FileAccess.READ)
-	if f == null or f.get_length() > 150000:
+	if f == null or f.get_length() > MAX_BYTES:
 		return {}
 	return decode(JSON.parse_string(f.get_as_text()))
 
+func profile_root() -> String:
+	return "user://"
+
+func select_playtest(mode: String) -> bool:
+	if not PLAYTEST_FOLDERS.has(mode):
+		return false
+	slot = profile_root().path_join(PLAYTEST_FOLDERS[mode]).path_join(LIVE_FILE)
+	return DirAccess.make_dir_recursive_absolute(slot.get_base_dir()) == OK
+
+func backup_folder() -> String:
+	return profile_root().path_join("Playtest/Backups")
+
+func managed_path(path: String) -> bool:
+	var roots := [slot,profile_root().path_join(LIVE_FILE)]
+	for folder in PLAYTEST_FOLDERS.values():
+		roots.append(profile_root().path_join(folder).path_join(LIVE_FILE))
+	var target := canonical_path(path).to_lower()
+	if target.is_empty():
+		return true
+	for root in roots:
+		var primary := canonical_path(root).to_lower()
+		var sibling := canonical_path(root.get_base_dir()).path_join(root.get_file()).to_lower()
+		for base in [primary,sibling]:
+			if target == base or target.begins_with(base+"."):
+				return true
+		for suffix in [".tmp",".bak"]:
+			if target == canonical_path(root+suffix).to_lower():
+				return true
+	return false
+
+# Follow links in each existing path component. Save dialogs can return aliases
+# such as /tmp or a symlink to a managed profile directory.
+func canonical_path(path: String) -> String:
+	var absolute := ProjectSettings.globalize_path(path).simplify_path()
+	if not absolute.is_absolute_path():
+		return ""
+	for pass_index in 24:
+		var parts := absolute.split("/",false)
+		var parent := "/" if absolute.begins_with("/") else parts[0]+"/"
+		var first := 0 if absolute.begins_with("/") else 1
+		var redirected := false
+		for i in range(first,parts.size()):
+			var dir := DirAccess.open(parent)
+			if dir != null and dir.is_link(parts[i]):
+				var link := dir.read_link(parts[i])
+				var destination := link if link.is_absolute_path() else parent.path_join(link)
+				absolute = destination.path_join("/".join(parts.slice(i+1))).simplify_path() if i+1 < parts.size() else destination.simplify_path()
+				redirected = true
+				break
+			parent = parent.path_join(parts[i])
+		if not redirected:
+			return absolute
+	return ""
+
+func has_profile() -> bool:
+	var folder := DirAccess.open(slot.get_base_dir())
+	var name := slot.get_file()
+	if folder == null:
+		return false
+	for suffix in ["",".tmp",".bak"]:
+		if folder.file_exists(name+suffix) or folder.dir_exists(name+suffix):
+			return true
+	for file in folder.get_files():
+		for prefix in [".writing-",".backing-up-",".unreadable-"]:
+			if file.begins_with(name+prefix):
+				return true
+	return false
+
 func restore() -> Dictionary:
+	warning = ""
 	for path in [slot,slot+".tmp",slot+".bak"]:
 		var d := read(path)
 		if not d.is_empty():
 			if path != slot:
-				warning = "Recovered your last working save."
+				warning = "Recovered your last working save. Save a separate copy in Parent settings."
 			return d
-	if FileAccess.file_exists(slot):
-		warning = "Could not read this save. The original will be kept for recovery."
+	if has_profile():
+		warning = "Save files were found, but none could load. The originals are kept. You can import a backup."
 	return Adventure.new().fresh()
 
 func store(d: Dictionary, target := "") -> bool:
 	var path := slot if target.is_empty() else target
-	var tmp := path+".tmp"
-	var f := FileAccess.open(tmp,FileAccess.WRITE)
-	if f == null:
+	var bytes := JSON.stringify(d).to_utf8_buffer()
+	if bytes.size() > MAX_BYTES:
 		return false
-	f.store_string(JSON.stringify(d))
-	f.close()
-	if read(tmp).is_empty():
-		DirAccess.remove_absolute(tmp)
+	var stage := transaction_path(path,"writing")
+	if not write_bytes(stage,bytes) or read(stage).is_empty():
+		DirAccess.remove_absolute(stage)
 		return false
-	var previous := ""
-	if FileAccess.file_exists(path):
-		previous = path+".bak" if not read(path).is_empty() else path+".unreadable-"+str(Time.get_ticks_usec())
-		if DirAccess.rename_absolute(path,previous) != OK:
-			DirAccess.remove_absolute(tmp)
-			return false
-	if DirAccess.rename_absolute(tmp,path) == OK:
+	if not prepare_previous(path):
+		DirAccess.remove_absolute(stage)
+		return false
+	# Both paths are siblings on the same filesystem. Recovery never considers
+	# uncommitted staging files, including after a failed replacement.
+	var committed := rename_file(stage,path) == OK
+	if not committed:
+		DirAccess.remove_absolute(stage)
+		return false
+	return true
+
+func prepare_previous(path: String) -> bool:
+	if not FileAccess.file_exists(path):
 		return true
-	# A returned failure must not leave a rejected outfit staged for future recovery.
-	DirAccess.remove_absolute(tmp)
-	if not previous.is_empty():
-		DirAccess.rename_absolute(previous,path)
-	return false
+	var primary := read(path)
+	if primary.is_empty():
+		return archive_unreadable(path,path,"primary")
+	var backup := path+".bak"
+	var staged_backup := transaction_path(path,"backing-up")
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var ready := write_bytes(staged_backup,bytes) and read(staged_backup) == primary
+	if ready and FileAccess.file_exists(backup) and read(backup).is_empty():
+		ready = archive_unreadable(backup,path,"backup")
+	if not ready or rename_file(staged_backup,backup) != OK:
+		DirAccess.remove_absolute(staged_backup)
+		return false
+	# The main file and backup now hold the same validated profile. Retire a
+	# legacy temporary file before it could mask that backup after interruption.
+	return prune_legacy_tmp(path)
+
+func prune_legacy_tmp(path: String) -> bool:
+	var tmp := path+".tmp"
+	if not FileAccess.file_exists(tmp):
+		return true
+	if read(tmp).is_empty():
+		return archive_unreadable(tmp,path,"temporary")
+	return DirAccess.remove_absolute(tmp) == OK
+
+func archive_unreadable(from: String, path: String, role: String) -> bool:
+	return rename_file(from,transaction_path(path,"unreadable-"+role)) == OK
+
+func transaction_path(path: String, kind: String) -> String:
+	var candidate := "%s.%s-%d-%d" % [path,kind,OS.get_process_id(),Time.get_ticks_usec()]
+	while FileAccess.file_exists(candidate) or DirAccess.dir_exists_absolute(candidate):
+		candidate += "-"
+	return candidate
+
+func write_bytes(path: String, bytes: PackedByteArray) -> bool:
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_buffer(bytes)
+	file.flush()
+	var good := file.get_error() == OK
+	file.close()
+	return good and FileAccess.get_file_as_bytes(path) == bytes
+
+func rename_file(from: String, to: String) -> Error:
+	return DirAccess.rename_absolute(from,to)

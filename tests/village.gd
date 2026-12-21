@@ -242,13 +242,20 @@ func storage_routes():
 	var popup: ConfirmationDialog = page.get_child(-1)
 	popup.confirmed.emit()
 	popup.confirmed.emit()
+	await process_frame
 	check(app.route == "map" and app.model.data.village == v and store.read(good_path).village == v, "import restores once after repeated confirmation")
 	app.go("parents")
 	app.current.replace(true)
 	check(app.model.data.village == Village.fresh() and store.read(good_path).village == Village.fresh(), "reset clears village")
+	# Let AudioServer retire the last real WAV playback before freeing its node.
+	check(app.player.stream is AudioStreamWAV, "village interaction exercised an audio cue")
 	app.player.stop()
+	await create_timer(maxf(0.12,2.0*AudioServer.get_time_to_next_mix())).timeout
 	app.player.stream = null
+	await process_frame
+	root.remove_child(app)
 	app.queue_free()
+	await process_frame
 	clean(exported)
 	clean(good_path+"-invalid.json")
 
@@ -260,7 +267,7 @@ func run():
 	migration_and_validation()
 	resume_rescue(false)
 	resume_rescue(true)
-	storage_routes()
+	await storage_routes()
 	clean(store.slot)
 	await create_timer(0.3).timeout
 	print("Village model and saves: ", checks, " checks, ", failures, " failures.")

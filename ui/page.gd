@@ -33,6 +33,18 @@ func build():
 func dismiss() -> bool:
 	return false
 
+# Candidate directions are in Control's left, top, right, bottom order.
+# Taking the first enabled visible destination keeps locked and disabled choices out.
+func link_focus(origin: Button, directions: Array):
+	for side in 4:
+		var selected := origin
+		for name in directions[side]:
+			var target := get_node_or_null(name) as Button
+			if target != null and target.is_visible_in_tree() and not target.disabled and target.focus_mode != Control.FOCUS_NONE:
+				selected = target
+				break
+		origin.set_focus_neighbor(side,origin.get_path_to(selected))
+
 func controller_scope() -> Node:
 	return self
 

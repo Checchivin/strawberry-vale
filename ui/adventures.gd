@@ -48,10 +48,33 @@ func build():
 		draw_marsh(entries.size())
 	narration = label("",352,681,777 if app.journal_region != "continue" else 376,50,18,PINE,true)
 	btn("Listen",144,684,181,47,listen.bind(entries),NAVY,20).name = "JournalListen"
+	wire_focus(entries)
 	var first: Button = get_node_or_null("Guide_"+entries[0].id) if not entries.is_empty() else null
 	if first == null:
 		first = get_node("BackToMap")
 	first.grab_focus()
+
+func wire_focus(entries: Array[Dictionary]):
+	var rows: Array[String] = []
+	for row in entries:
+		if row.action != "":
+			rows.append("Guide_"+row.id)
+	var first := rows[0] if not rows.is_empty() else "JournalListen"
+	var last := rows[-1] if not rows.is_empty() else "ContinueTab"
+	link_focus(get_node("BackToMap"),[[],[],["ContinueTab"],["ContinueTab"]])
+	link_focus(get_node("ContinueTab"),[["BackToMap"],["BackToMap"],["VillageTab"],[first]])
+	link_focus(get_node("VillageTab"),[["ContinueTab"],["BackToMap"],["MarshTab"],[first]])
+	link_focus(get_node("MarshTab"),[["VillageTab"],["BackToMap"],[],[first]])
+	for i in rows.size():
+		var up := rows[i-1] if i > 0 else "MarshTab"
+		var down := rows[i+1] if i+1 < rows.size() else "JournalListen"
+		link_focus(get_node(rows[i]),[["ContinueTab"],[up],[],[down]])
+	link_focus(get_node("JournalListen"),[["BackToMap"],[last],["JournalPrevious","JournalNext"],[]])
+	for pair in [["JournalPrevious",["JournalListen"],["JournalNext","JournalListen"]],
+		["JournalNext",["JournalPrevious","JournalListen"],["BackToMap"]]]:
+		var button := get_node_or_null(pair[0]) as Button
+		if button != null and not button.disabled:
+			link_focus(button,[pair[1],[last],pair[2],[]])
 
 func tab(text: String,id: String,control_name: String,x: int,w: int,art: Texture2D):
 	btn("       "+text,x,117,w,49,app.open_adventures.bind(id,control_name),TEAL if app.journal_region == id else NAVY,22).name = control_name
