@@ -1,5 +1,6 @@
 extends SceneTree
 
+const PICNIC = preload("res://core/picnic.gd")
 const FLOW = preload("res://core/quest_flow.gd")
 const POST = preload("res://core/delivery.gd")
 const RAIN = preload("res://core/rain_bell.gd")
@@ -149,6 +150,9 @@ func review_sheet(flags: Dictionary):
 			"review sheet includes the current clue and key for "+row.id)
 
 func totals(q: Dictionary):
+	if q.get("id") == "starlight_picnic":
+		print(q.id,": ",q.clues.size()," clues, ",q.layouts.size()," layouts, ",q.choices.size()," fabrics")
+		return
 	if q.get("kind") == "marsh":
 		print(q.id,": ",q.scores.size()," scores, ",q.layouts.size()," layouts, ",q.rewards.size()," memento")
 		return
@@ -172,7 +176,7 @@ func run():
 	var arguments := OS.get_cmdline_user_args()
 	if not arguments.is_empty():
 		var candidate = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
-		var problems := FLOW.validate(candidate,arguments[0],flags,candidate == EXAMPLE.data)
+		var problems := PICNIC.validate(candidate,arguments[0]) if candidate is Dictionary and candidate.get("id") == "starlight_picnic" else FLOW.validate(candidate,arguments[0],flags,candidate == EXAMPLE.data)
 		for error in problems:
 			printerr(error)
 		if problems.is_empty():

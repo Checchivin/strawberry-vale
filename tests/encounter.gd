@@ -184,11 +184,11 @@ func migration():
 	var v3: Dictionary = fixtures[0].profile.duplicate(true)
 	v3.version = 3
 	for profile in [store.read("res://tests/fixtures/browser.json"),store.read("res://tests/fixtures/godot-v2.json"),store.decode(v3),store.decode(fixtures[1].profile)]:
-		check(profile.get("version") == 8 and profile.rain == Rain.fresh(),"v1–v4 receive an untouched bell")
+		check(profile.get("version") == 9 and profile.rain == Rain.fresh(),"v1–v4 receive an untouched bell")
 	var fixture = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/godot-v5-rain.json"))
 	var m := Adventure.new()
 	m.data = store.decode(fixture.profile)
-	check(m.data.version == 8 and m.data.rain == Rain.fresh(),"v5 receives an untouched bell")
+	check(m.data.version == 9 and m.data.rain == Rain.fresh(),"v5 receives an untouched bell")
 	check(JSON.parse_string(JSON.stringify(m.question())) == fixture.question and JSON.parse_string(JSON.stringify(m.question(true))) == fixture.practice,"captured v5 rescue and practice prompts are unchanged")
 	check(m.data.run.hinted and m.data.run.wrong and m.data.learning.practice.moved == 1 and m.data.village.math_hint and m.data.village.seeds == 1,"v5 fixture contains all three partial activities")
 	check(m.data.learning.skills.add.recent.size() == 5 and m.data.learning.skills.add.epoch == 1,"v5 contains prior evidence and a tuning epoch")

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Moonbridge = preload("res://core/moonbridge.gd")
+const Picnic = preload("res://core/picnic.gd")
 const Explorer = preload("res://core/explorer.gd")
 const Delivery = preload("res://core/delivery.gd")
 const RainBell = preload("res://core/rain_bell.gd")
@@ -28,9 +29,9 @@ func _subject() -> Dictionary:
 	return {"mode":-1, "level":0, "solved":0, "first":0, "deck":[0,0,0], "skills":{}}
 
 func fresh() -> Dictionary:
-	return {"version":8, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
+	return {"version":9, "hero":0, "stars":0, "wins":[0,0,0,0,0], "garden":[-1,-1,-1,-1,-1],
 		"math":_subject(), "reading":_subject(), "sound":true, "run":{}, "trails":[0,0], "motion":true,
-		"marsh":Moonbridge.fresh(), "post":Delivery.fresh(), "rain":RainBell.fresh(), "learning":Learning.fresh(), "village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
+		"picnic":Picnic.fresh(), "marsh":Moonbridge.fresh(), "post":Delivery.fresh(), "rain":RainBell.fresh(), "learning":Learning.fresh(), "village":Village.fresh(), "play_mode":Explorer.ANIMAL, "appearance":Explorer.defaults()}
 
 func rescued() -> int:
 	return 5-data.wins.count(0)

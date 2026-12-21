@@ -1,0 +1,436 @@
+{
+  "appearance": {
+    "accessory": "lantern",
+    "coat": "rain",
+    "hair": "curls",
+    "scarf": "plum",
+    "skin": "deep"
+  },
+  "garden": [
+    1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "hero": 4,
+  "learning": {
+    "cursor": [
+      1,
+      0
+    ],
+    "focus": "",
+    "practice": {
+      "bundle": false,
+      "companion": 4,
+      "evidence": -1,
+      "hinted": true,
+      "marked": [],
+      "misses": [],
+      "moved": 1,
+      "results": [],
+      "skill": "subtract",
+      "step": 0,
+      "task": {
+        "aid": false,
+        "band": 0,
+        "epoch": 0,
+        "index": 0,
+        "seed": 1684125774,
+        "skill": "subtract",
+        "style": "counter",
+        "v": 1
+      },
+      "tasks": [
+        {
+          "aid": false,
+          "band": 0,
+          "epoch": 0,
+          "index": 0,
+          "seed": 1684125774,
+          "skill": "subtract",
+          "style": "counter",
+          "v": 1
+        },
+        {
+          "aid": false,
+          "band": 0,
+          "epoch": 0,
+          "index": 1,
+          "seed": 1960478779,
+          "skill": "subtract",
+          "style": "counter",
+          "v": 1
+        },
+        {
+          "aid": false,
+          "band": 0,
+          "epoch": 0,
+          "index": 2,
+          "seed": 1334788329,
+          "skill": "subtract",
+          "style": "counter",
+          "v": 1
+        }
+      ],
+      "tiles": [],
+      "wrong": false
+    },
+    "practice_cursor": 1,
+    "skills": {
+      "add": {
+        "aid": false,
+        "band": 1,
+        "epoch": 1,
+        "items": 0,
+        "last": 0,
+        "recent": [
+          [
+            0,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            false,
+            1,
+            0
+          ]
+        ]
+      },
+      "count": {
+        "aid": false,
+        "band": 0,
+        "epoch": 0,
+        "items": 1,
+        "last": 1,
+        "recent": []
+      },
+      "story": {
+        "aid": false,
+        "band": 2,
+        "epoch": 1,
+        "items": 0,
+        "last": 0,
+        "recent": [
+          [
+            1,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            false,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            false,
+            1,
+            0
+          ]
+        ]
+      },
+      "subtract": {
+        "aid": false,
+        "band": 0,
+        "epoch": 0,
+        "items": 0,
+        "last": 0,
+        "recent": []
+      }
+    }
+  },
+  "marsh": {
+    "anchor": "shell",
+    "awards": [
+      "moonbridge_memento"
+    ],
+    "concert": "shell",
+    "practice": {
+      "hinted": false,
+      "layout": {
+        "aid": false,
+        "band": 0,
+        "id": "five_singles",
+        "v": 1
+      },
+      "notes": [
+        "shell"
+      ],
+      "pieces": [],
+      "score": {
+        "aid": false,
+        "band": 0,
+        "id": "s_then_d",
+        "v": 1
+      },
+      "step": "score",
+      "visited": []
+    },
+    "quest": "moonbridge",
+    "rotation": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "round": {
+      "hinted": false,
+      "layout": {
+        "aid": false,
+        "band": 0,
+        "id": "four_singles",
+        "v": 1
+      },
+      "notes": [
+        "bell",
+        "shell"
+      ],
+      "pieces": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "score": {
+        "aid": false,
+        "band": 0,
+        "id": "b_then_s",
+        "v": 1
+      },
+      "step": "celebrate",
+      "visited": [
+        "score",
+        "build",
+        "island"
+      ]
+    },
+    "version": 1
+  },
+  "math": {
+    "deck": [
+      0,
+      0,
+      0
+    ],
+    "first": 0,
+    "level": 0,
+    "mode": 0,
+    "skills": {},
+    "solved": 0
+  },
+  "motion": true,
+  "play_mode": "explorer",
+  "post": {
+    "letter": {
+      "anchor": "flower",
+      "checked": -1,
+      "destination": "acorn",
+      "math": {
+        "aid": false,
+        "band": 0,
+        "cap": 4,
+        "fixed": 0,
+        "id": "few_lights",
+        "part": 0,
+        "target": 2
+      },
+      "math_hint": false,
+      "misses": [],
+      "moved": 1,
+      "read_hint": false,
+      "reading": {
+        "aid": false,
+        "band": 0,
+        "id": "acorn_0_0",
+        "order": [
+          "acorn",
+          "feather",
+          "moon"
+        ]
+      },
+      "receipt": "",
+      "route": "bloom",
+      "route_progress": 1,
+      "step": "lights",
+      "turn": 0,
+      "visited": [
+        "read",
+        "route",
+        "travel"
+      ],
+      "wrong_box": ""
+    },
+    "quest": "firefly_post",
+    "stamps": [],
+    "version": 1
+  },
+  "rain": {
+    "built": [
+      "raft"
+    ],
+    "encounter": {
+      "action": {
+        "pos": 2,
+        "step": 1,
+        "wrong": false
+      },
+      "checked": -1,
+      "clue": {
+        "aid": false,
+        "band": 2,
+        "id": "story_sky",
+        "order": [
+          "bell",
+          "leaf",
+          "star"
+        ]
+      },
+      "drops": 1,
+      "helper": 4,
+      "math": {
+        "aid": false,
+        "band": 1,
+        "cap": 6,
+        "fixed": 0,
+        "part": 3,
+        "skill": "add",
+        "target": 4
+      },
+      "math_hint": true,
+      "misses": [],
+      "read_hint": false,
+      "stage": "drops",
+      "turn": 2,
+      "version": 1
+    },
+    "grants": 2,
+    "raft_friend": 2
+  },
+  "reading": {
+    "deck": [
+      0,
+      0,
+      0
+    ],
+    "first": 0,
+    "level": 0,
+    "mode": 0,
+    "skills": {},
+    "solved": 0
+  },
+  "run": {
+    "bundle": false,
+    "caught": [],
+    "evidence": -1,
+    "hinted": true,
+    "id": 4,
+    "marked": [
+      0
+    ],
+    "misses": [
+      2
+    ],
+    "moved": 0,
+    "step": 0,
+    "task": {
+      "aid": false,
+      "band": 0,
+      "epoch": 0,
+      "index": 0,
+      "seed": 1216944863,
+      "skill": "count",
+      "style": "choice",
+      "v": 1
+    },
+    "tiles": [],
+    "wrong": true
+  },
+  "sound": true,
+  "stars": 28,
+  "trails": [
+    0,
+    0
+  ],
+  "version": 8,
+  "village": {
+    "checked": -1,
+    "clue": "initial-sun",
+    "lamp": "bridge",
+    "math": {
+      "fixed": 0,
+      "level": 0,
+      "target": 4
+    },
+    "math_hint": true,
+    "math_totals": [
+      1,
+      0
+    ],
+    "read_help": "",
+    "reading_totals": [
+      2,
+      0
+    ],
+    "seeds": 1,
+    "stage": "seeds",
+    "turn": 1
+  },
+  "wins": [
+    1,
+    1,
+    1,
+    1,
+    0
+  ]
+}

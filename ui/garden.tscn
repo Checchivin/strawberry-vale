@@ -1,0 +1,331 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/garden.webp" id="back"]
+[ext_resource type="Texture2D" path="res://assets/friends.webp" id="pet"]
+[ext_resource type="Texture2D" path="res://assets/garden/path.svg" id="path"]
+[ext_resource type="Texture2D" path="res://assets/garden/night.svg" id="night"]
+[ext_resource type="Texture2D" path="res://assets/garden/flowers.svg" id="flowers"]
+[ext_resource type="Texture2D" path="res://assets/garden/basket.svg" id="basket"]
+[ext_resource type="Texture2D" path="res://assets/garden/notice.svg" id="notice"]
+[ext_resource type="Texture2D" path="res://assets/garden/plain.svg" id="blanket"]
+[ext_resource type="Texture2D" path="res://assets/garden/bed_0.svg" id="bed0"]
+[ext_resource type="Texture2D" path="res://assets/garden/bed_1.svg" id="bed1"]
+[ext_resource type="Texture2D" path="res://assets/garden/bed_2.svg" id="bed2"]
+[ext_resource type="Texture2D" path="res://assets/garden/bed_3.svg" id="bed3"]
+[ext_resource type="Texture2D" path="res://assets/garden/bed_4.svg" id="bed4"]
+
+[node name="LivingGarden" type="Node2D"]
+
+[node name="Painting" type="Sprite2D" parent="."]
+position = Vector2(640, 400)
+scale = Vector2(0.807061790668348, 0.8064516129032258)
+texture = ExtResource("back")
+
+[node name="Night" type="Sprite2D" parent="."]
+position = Vector2(640, 400)
+scale = Vector2(1, 1)
+texture = ExtResource("night")
+visible = false
+
+[node name="Path" type="Sprite2D" parent="."]
+position = Vector2(640, 400)
+scale = Vector2(1, 1)
+texture = ExtResource("path")
+
+[node name="Lights" type="Node2D" parent="."]
+
+[node name="Souvenirs" type="Node2D" parent="."]
+
+[node name="Blanket" type="Node2D" parent="."]
+
+[node name="Cloth" type="Sprite2D" parent="Blanket"]
+position = Vector2(819, 484)
+scale = Vector2(1.14, 1.03)
+texture = ExtResource("blanket")
+
+[node name="Beds" type="Node2D" parent="."]
+
+[node name="Soil0" type="Sprite2D" parent="Beds"]
+position = Vector2(521, 379)
+scale = Vector2(0.84, 0.84)
+texture = ExtResource("bed0")
+
+[node name="Soil1" type="Sprite2D" parent="Beds"]
+position = Vector2(635, 321)
+scale = Vector2(0.865, 0.865)
+texture = ExtResource("bed1")
+
+[node name="Soil2" type="Sprite2D" parent="Beds"]
+position = Vector2(1074, 346)
+scale = Vector2(0.89, 0.89)
+texture = ExtResource("bed2")
+
+[node name="Soil3" type="Sprite2D" parent="Beds"]
+position = Vector2(1161, 491)
+scale = Vector2(0.915, 0.915)
+texture = ExtResource("bed3")
+
+[node name="Soil4" type="Sprite2D" parent="Beds"]
+position = Vector2(1044, 600)
+scale = Vector2(0.94, 0.94)
+texture = ExtResource("bed4")
+
+[node name="Basket" type="Sprite2D" parent="."]
+position = Vector2(638, 459)
+scale = Vector2(0.76, 0.76)
+texture = ExtResource("basket")
+
+[node name="Notice" type="Sprite2D" parent="."]
+position = Vector2(402, 467)
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("notice")
+
+[node name="Walkable" type="Node2D" parent="."]
+
+[node name="Gate" type="ReferenceRect" parent="Walkable"]
+offset_left = 208
+offset_top = 545
+offset_right = 469
+offset_bottom = 661
+mouse_filter = 2
+
+[node name="Porch" type="ReferenceRect" parent="Walkable"]
+offset_left = 315
+offset_top = 451
+offset_right = 639
+offset_bottom = 597
+mouse_filter = 2
+
+[node name="Lawn" type="ReferenceRect" parent="Walkable"]
+offset_left = 475
+offset_top = 383
+offset_right = 1216
+offset_bottom = 655
+mouse_filter = 2
+
+[node name="North" type="ReferenceRect" parent="Walkable"]
+offset_left = 581
+offset_top = 349
+offset_right = 1142
+offset_bottom = 463
+mouse_filter = 2
+
+[node name="Waypoints" type="Node2D" parent="."]
+
+[node name="GatePath" type="Marker2D" parent="Waypoints"]
+position = Vector2(360, 571)
+
+[node name="PorchPath" type="Marker2D" parent="Waypoints"]
+position = Vector2(451, 524)
+
+[node name="WestLawn" type="Marker2D" parent="Waypoints"]
+position = Vector2(532, 470)
+
+[node name="NorthLawn" type="Marker2D" parent="Waypoints"]
+position = Vector2(664, 386)
+
+[node name="PicnicPath" type="Marker2D" parent="Waypoints"]
+position = Vector2(730, 564)
+
+[node name="EastLawn" type="Marker2D" parent="Waypoints"]
+position = Vector2(1071, 442)
+
+[node name="FarLawn" type="Marker2D" parent="Waypoints"]
+position = Vector2(1120, 545)
+
+[node name="Landmarks" type="Node2D" parent="."]
+
+[node name="memory" type="Marker2D" parent="Landmarks"]
+position = Vector2(402, 474)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/memory"]
+position = Vector2(24, 40)
+
+[node name="basket" type="Marker2D" parent="Landmarks"]
+position = Vector2(638, 465)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/basket"]
+position = Vector2(37, 61)
+
+[node name="blanket" type="Marker2D" parent="Landmarks"]
+position = Vector2(818, 585)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/blanket"]
+position = Vector2(140, -62)
+
+[node name="postcards" type="Marker2D" parent="Landmarks"]
+position = Vector2(399, 337)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/postcards"]
+position = Vector2(65, 131)
+
+[node name="music" type="Marker2D" parent="Landmarks"]
+position = Vector2(934, 351)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/music"]
+position = Vector2(38, 63)
+
+[node name="bed0" type="Marker2D" parent="Landmarks"]
+position = Vector2(521, 379)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/bed0"]
+position = Vector2(57, 59)
+
+[node name="bed1" type="Marker2D" parent="Landmarks"]
+position = Vector2(635, 321)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/bed1"]
+position = Vector2(0, 46)
+
+[node name="bed2" type="Marker2D" parent="Landmarks"]
+position = Vector2(1074, 346)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/bed2"]
+position = Vector2(0, 46)
+
+[node name="bed3" type="Marker2D" parent="Landmarks"]
+position = Vector2(1161, 491)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/bed3"]
+position = Vector2(0, 46)
+
+[node name="bed4" type="Marker2D" parent="Landmarks"]
+position = Vector2(1044, 600)
+
+[node name="Approach" type="Marker2D" parent="Landmarks/bed4"]
+position = Vector2(0, 46)
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Leader" type="Marker2D" parent="Actors"]
+position = Vector2(324, 596)
+visible = true
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Leader"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Leader"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Follower" type="Marker2D" parent="Actors"]
+position = Vector2(254, 605)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Follower"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Follower"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Resident0" type="Marker2D" parent="Actors"]
+position = Vector2(734, 430)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Resident0"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Resident0"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Resident1" type="Marker2D" parent="Actors"]
+position = Vector2(541, 575)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Resident1"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Resident1"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Resident2" type="Marker2D" parent="Actors"]
+position = Vector2(424, 568)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Resident2"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Resident2"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Resident3" type="Marker2D" parent="Actors"]
+position = Vector2(981, 608)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Resident3"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Resident3"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Resident4" type="Marker2D" parent="Actors"]
+position = Vector2(1129, 411)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Resident4"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Resident4"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Resident5" type="Marker2D" parent="Actors"]
+position = Vector2(1153, 601)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Resident5"]
+color = Color(0.12, 0.19, 0.23, 0.37)
+polygon = PackedVector2Array(-27, 0, -18, -6, 18, -6, 27, 0, 16, 5, -16, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Resident5"]
+position = Vector2(0, -32)
+scale = Vector2(0.155, 0.155)
+texture = ExtResource("pet")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Flowers" type="Sprite2D" parent="."]
+position = Vector2(640, 400)
+scale = Vector2(1, 1)
+texture = ExtResource("flowers")
+
+[node name="GroundInput" type="Control" parent="."]
+offset_top = 80
+offset_right = 1280
+offset_bottom = 665
+mouse_filter = 0
+

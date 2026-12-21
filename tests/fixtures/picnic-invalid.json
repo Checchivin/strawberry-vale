@@ -1,0 +1,17 @@
+{
+  "id": "starlight_picnic",
+  "version": 1,
+  "choices": [
+    {"id": "leaf", "label": "Leaf", "art": "res://assets/garden/leaf.svg"},
+    {"id": "moon", "label": "Moon", "art": "res://assets/garden/moon.svg"},
+    {"id": "sun", "label": "Sun", "art": "res://assets/garden/sun.svg"}
+  ],
+  "clues": [
+    {"id": "wrong_initial", "band": 0, "text": "Find X.", "answer": "leaf", "initial": "L",
+     "hint": "Look for the leaf with a stem.", "review": "pending adult review"}
+  ],
+  "layouts": [
+    {"id": "uneven_eight", "band": 1, "text": "Share 8 berries equally.", "total": 8, "fixed": [0, 0],
+     "target": [6, 2], "hint": "Give one berry to each plate.", "review": "pending adult review"}
+  ]
+}

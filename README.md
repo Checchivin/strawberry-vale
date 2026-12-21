@@ -1,4 +1,4 @@
-# Starberry Vale 0.7.0
+# Starberry Vale 0.8.0
 
 A family learning adventure in Godot 4. Pip and five friends explore a valley where numbers and words bring back the stars. This is the editable Godot project. The original browser game remains a separate edition. There are no accounts, purchases, ads, analytics or external dependencies in the game.
 
@@ -7,7 +7,7 @@ A family learning adventure in Godot 4. Pip and five friends explore a valley wh
 1. Extract the ZIP and keep its contents together.
 2. Open the standard Godot 4 editor. The project was tested in Godot 4.7 stable with the Compatibility renderer. No C# setup is needed.
 3. In Project Manager choose **Import**, select **project.godot** in the extracted folder, then open the project. Let asset importing finish.
-4. Click **Run Project** in the upper right or press F5 (Fn + F5 on some Mac keyboards). The map opens directly. The map and standard screens are built at runtime. Open `ui/pebblebrook.tscn` to edit the village, `ui/glowreed_marsh.tscn` to edit the marsh, or `ui/explorer_actor.tscn` to inspect the explorer’s layers and pivots.
+4. Click **Run Project** in the upper right or press F5 (Fn + F5 on some Mac keyboards). The map opens directly. The map and standard screens are built at runtime. Open `ui/pebblebrook.tscn` to edit the village, `ui/glowreed_marsh.tscn` to edit the marsh, `ui/garden.tscn` to edit the garden, or `ui/explorer_actor.tscn` to inspect the explorer’s layers and pivots.
 5. Click **Village** and follow the little storm to the Rain Bell, **Play** to rescue Clover, **Glowreed Marsh** to visit Nori, or **Trails** for a quick movement game.
 
 This archive contains the project source. You can run it directly from the editor. A standalone Mac application would be a separate export.
@@ -16,7 +16,7 @@ This archive contains the project source. You can run it directly from the edito
 
 Open the original game in the same browser and file location where you played. Select the gear and **Save a copy**. In Godot, run the project, click the gear, choose **Import save**, select that JSON and review the star total before confirming. Import replaces the active Godot profile. Use **Export save** first if you want to keep an existing Godot profile too.
 
-Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.7.0 writes schema v8 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v7 start with an untouched marsh. Godot v7 imports keep the entire Firefly Post adventure. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
+Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.8.0 writes schema v9 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v8 start with an unset picnic. Godot v8 imports keep the Moonbridge, concert and miniature practice. Browser v1 through Godot v7 start with an untouched marsh. Godot v7 imports keep the entire Firefly Post adventure. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
 
 The companion ID, play mode and outfit are saved separately. The Leaf Badge and Lantern Pin unlock directly from rescue and village progress. Validated temporary files and backups protect the last working profile. If an outfit write fails, **Retry** keeps the draft available and **Cancel** discards it. If a progress or village write fails, use **Retry save**. A browser never receives updates from Godot.
 
@@ -74,6 +74,17 @@ The post holds one letter at a time. The saved turn rotates Acorn, Feather and M
 
 Keep the v1 score and plank recipe IDs, content order, text and stock stable for paused saves. Use a new recipe version to change a shipped recipe’s meaning. Schema v8 persists the ordered plank identities on the real span, progress on an optional miniature, the last safe landmark and the one-time memento. **Retry save** keeps a failed repair or performance draft available while the marsh remains open.
 
+## The Living Garden and Pip’s Starlight Picnic
+
+- Use **Garden** or the painted home on the map. Tap a sign to walk there, or use arrows or WASD and press **E** nearby. Tab and Enter select any sign or control. **Party** changes who you bring. **Friends** opens the wardrobe and Field Guide. **Map** leaves the garden and its adventures ready to resume.
+- Visit the five beds to meet their gifts. **Change gift** lets you try either choice on the lawn and confirm with **Plant gift**. The rescue result opens the same preview. **Cancel** restores the previous planting.
+- Each star lights one bulb in the five-part garland, through 35. Replays also add lights. **Garden stories** explains the garland and where each souvenir came from. Choose a postcard to reread an earned reply, or try the frog music box after a Moonbridge concert.
+- Find Pip’s basket and read the invitation. Pick Leaf, Moon or Sun, then follow the berry instruction. Add, return or transfer individual berries, or undo the last move. The colored rims distinguish fixed berries and paired moves. Choose **Sunshine** or **Starlight** after the plates are right. Both scenes are available from the start. A new picnic keeps the previous table visible until you save its replacement.
+
+`content/starlight_picnic.json` contains 18 place cards and nine berry trays across the three bands. Keep v1 recipe IDs, artifact order, choices and counts stable for paused saves. Author new recipes using the stable fabric IDs and a concrete picture cue. Plain initials must match exactly one label. Getting started leaves a spare, Growing distributes the complete stock equally, and Exploring preserves Pip’s fixed berries while using the remaining stock. The [review sheet](docs/starlight-picnic-review.md) lists the keys, hints and pending editorial status.
+
+The picnic reads the separate subject settings when a round starts. Schema v9 keeps the active invitation and plates separate from the published table and five gift IDs. Gift and picnic changes use validated temporary saves. **Retry save** keeps the proposed action ready while the panel is open. Moonbridge’s v8 rotation fix keeps inactive cursors intact while validating the most recent provable selection.
+
 ## Reading content and adult review
 
 `content/reading.json` retains the original 60 entries in their shipped order. The twelve entries under the legacy key **Letter sounds** are all printed initial-letter matching. Their prompts are **sun, moon, pig, fish, cat, dog, log, hat, red, bat, top, nest**, in that order. New letter recognition matches upper and lower case. New short-vowel blending uses written words and tiles. Story comprehension can use optional offline narration or the same story on screen. Listen reads instructions or clues without reading out decoding answers. Assessed spoken phonics is outside the rotation until local clips are verified. No available system voice is required to play.
@@ -103,6 +114,8 @@ Adult review checklist:
 | ui/adventures.gd, ui/post_panel.gd and assets/post/ | Village journal, mail interface and original post artwork |
 | core/moonbridge.gd, core/marsh_ground.gd and content/moonbridge.json | Frozen marsh rounds, graph transitions and scene geometry |
 | ui/glowreed_marsh.tscn, ui/glowreed_marsh.gd and assets/marsh/ | Editable boardwalk, workshop and concert |
+| core/picnic.gd and content/starlight_picnic.json | Versioned place cards, berry layouts and save validation |
+| ui/garden.tscn, ui/garden.gd, ui/garden_panel.gd and assets/garden/ | Editable garden paths, gifts, keepsakes and picnic controls |
 | core/rain_bell.gd and content/rain_bell.json | Weather puzzle choices, replay, materials and validated clue content |
 | ui/rain_panel.gd and assets/rain/ | Weather and workbench panels, original scenery and prop art |
 | core/village.gd | Frozen village tasks, quest transitions and independent progress |
@@ -127,7 +140,7 @@ rsync -a --exclude .git --exclude .godot ./ "$isolated/project/"
   set -e
   godot --headless --import
   godot --headless --quit-after 3
-  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls moonbridge marsh_controls
+  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls moonbridge marsh_controls garden garden_controls
   do
     godot --headless --script "tests/${suite}.gd"
   done
@@ -141,6 +154,23 @@ The weather model suite checks every helper and band combination, imports v1–v
 Run the quest checker with `godot --headless --script tests/content_validation.gd`. Pass `-- path/to/quest.json` to validate another local definition and get file and ID diagnostics. In an isolated project, `godot --script tests/delivery_controls.gd -- /absolute/path/to/existing/output-folder` captures graphical checks at 1280×800 and 960×600.
 
 In an isolated project, run `godot --script tests/marsh_controls.gd -- /absolute/path/to/existing/output-folder` for the marsh journeys and both window sizes. Validate the production definition with `godot --headless --script tests/content_validation.gd -- res://content/moonbridge.json`.
+
+Run `godot --headless --script tests/content_validation.gd -- res://content/starlight_picnic.json` to validate picnic content. In an isolated copy, run `godot --script tests/garden_controls.gd -- /absolute/path/to/existing/output-folder` for the graphical garden journeys. The Moonbridge suites cover all 81 changes after the first miniature and a Parent settings → workshop trip.
+
+## Five-minute garden family card
+
+1. Ask the child to find the garden and show what stars do.
+2. Ask them to fix an uneven share on the picnic plates. A Growing tray makes this easy to set up.
+3. Ask them to point out a souvenir and say where it came from.
+4. After restarting, ask them to find the table they made.
+
+Stars ____________________
+
+Uneven share ____________________
+
+Souvenir ____________________
+
+Saved table ____________________
 
 ## Five-minute Moonbridge family card
 
@@ -167,4 +197,4 @@ Finding the concert after restarting ____________________
 
 ## Open-source use
 
-Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. The weather, materials and keepsake SVGs in `assets/rain/` were drawn for this milestone. The bell and chime sounds are original synthesized note sequences in `main.gd`. Flick, the envelope, the three mailbox and stamp illustrations, and the route props were drawn for this milestone in `assets/post/`. The layered marsh scenery, ferry emblem, instruments, Nori, frogs and Moonbridge memento are original SVGs in `assets/marsh/`. The three concert patterns use the project’s local sound synthesizer. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.
+Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. The weather, materials and keepsake SVGs in `assets/rain/` were drawn for this milestone. The bell and chime sounds are original synthesized note sequences in `main.gd`. Flick, the envelope, the three mailbox and stamp illustrations, and the route props were drawn for this milestone in `assets/post/`. The layered marsh scenery, ferry emblem, instruments, Nori, frogs and Moonbridge memento are original SVGs in `assets/marsh/`. The three concert patterns use the project’s local sound synthesizer. The garden uses the original `assets/garden.webp` painting. The editable path, beds, fabrics, basket, music box, foreground flowers and night overlay in `assets/garden/` were drawn for 0.8.0. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.

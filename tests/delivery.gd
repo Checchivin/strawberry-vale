@@ -150,7 +150,7 @@ func migrations_and_validation():
 	var v6 = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/godot-v6-post.json"))
 	for d in [store.read("res://tests/fixtures/browser.json"),store.read("res://tests/fixtures/godot-v2.json"),store.decode(v3),
 		store.decode(v4[0].profile),store.decode(v5.profile),store.decode(v6.profile)]:
-		check(d.get("version") == 8 and d.post == POST.fresh(),"old profile gains an untouched post")
+		check(d.get("version") == 9 and d.post == POST.fresh(),"old profile gains an untouched post")
 	var m := Adventure.new()
 	m.data = store.decode(v6.profile)
 	check(m.data.rain.grants == 2 and m.data.rain.built == ["raft"] and m.data.rain.raft_friend == 2
@@ -184,7 +184,7 @@ func migrations_and_validation():
 	var f := FileAccess.open(store.slot,FileAccess.READ)
 	check(f != null and f.get_length() < 150000,"populated v7 under the read limit")
 	if f != null:
-		print("Populated v8 profile: %d / 150000 bytes." % f.get_length())
+		print("Populated v9 profile: %d / 150000 bytes." % f.get_length())
 		f.close()
 	for invalid in ["version","reward","duplicate","route","clue","math","anchor","receipt","step","visited","numeric"]:
 		var bad: Dictionary = m.data.duplicate(true)

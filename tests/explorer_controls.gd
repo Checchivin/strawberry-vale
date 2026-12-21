@@ -48,6 +48,8 @@ func click(p: Vector2):
 
 func button(path: String):
 	var control: Control = app.current.get_node_or_null(path)
+	if control == null:
+		control = app.current.find_child(path,true,false)
 	if control == null or not control.is_visible_in_tree():
 		check(false,"visible control " + path + " on " + app.route)
 		return
@@ -279,7 +281,8 @@ func rescue():
 	check(app.route == "result" and focused("RescueStory"),"Escape returns to the rescue result")
 	await click(Vector2(836,668))
 	check(app.route == "gift","gift flow remains available")
-	await click(Vector2(426,430))
+	await button("GiftChoice0")
+	await button("ConfirmGift")
 	check(app.route == "garden" and app.model.data.garden[0] == 0,"choose Clover’s original gift")
 	await key(KEY_ESCAPE)
 	await button("FriendsEntry")

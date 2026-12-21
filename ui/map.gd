@@ -1,5 +1,6 @@
 extends "res://ui/page.gd"
 
+const Picnic = preload("res://core/picnic.gd")
 const NOTES = preload("res://core/adventure_notes.gd")
 const FERRY_ART = preload("res://assets/marsh/ferry.svg")
 const MAIL_ART = preload("res://assets/post/envelope.svg")
@@ -39,6 +40,8 @@ func build():
 		var hit := btn("",p.x-44,p.y-46,88,84,site.bind(i),tint)
 		hit.tooltip_text = tag
 		if i == 0:
+			b.name = "GardenHome"
+			hit.name = "GardenPortrait"
 			icon("home",p.x-28,p.y-33,57)
 		elif locked:
 			icon("lock",p.x-22,p.y-26,44)
@@ -67,7 +70,8 @@ func build():
 		msg = "Catch the last stars!" if d.run.step == 4 else "%d of 4 lights found." % d.run.step
 	status = label(msg,353,727,465,40,21,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
 	btn(("Replay" if complete else "Play") if d.run.is_empty() else "Resume",829,691,202,70,site.bind(next),GOLD,31).name = "PlayEntry"
-	btn("Garden",26,693,178,70,app.go.bind("garden"),NAVY)
+	var garden_cue := Picnic.cue(d.picnic)
+	btn("Garden" if garden_cue == "" else "Garden\n"+garden_cue,26,693,178,70,app.open_garden,NAVY,25 if garden_cue == "" else 19).name = "GardenEntry"
 	var journal := btn("     My Adventures",1077,560,177,38,app.open_adventures.bind(app.journal_region),NAVY,16)
 	journal.name = "AdventuresEntry"
 	pic(MAIL_ART,1085,569,24,20)
@@ -76,7 +80,7 @@ func build():
 
 func site(id: int):
 	if id == 0:
-		app.go("garden")
+		app.open_garden("GardenHome")
 		return
 	if not model.begin(id):
 		if id > model.rescued()+1:

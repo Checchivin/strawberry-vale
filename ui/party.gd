@@ -28,6 +28,7 @@ func dismiss() -> bool:
 		"wardrobe": app.go("friends","MyExplorer")
 		"guide": app.go("friends","FieldGuide")
 		"story": app.go(app.story_from,app.story_opener)
+		"friends": app.leave_friends()
 		_: return false
 	return true
 
@@ -42,7 +43,7 @@ func preview_panel(x: int, y: int, w: int, h: int):
 	sun.add_theme_stylebox_override("panel",skin(Color("#fff7cc"),Color.TRANSPARENT,32,0))
 
 func friends():
-	btn("Map",25,24,166,58,app.go.bind("map","FriendsEntry"),NAVY)
+	btn("Garden" if app.friends_garden else "Map",25,24,166,58,app.leave_friends,NAVY)
 	heading("Friends")
 	wallet()
 	box(27,109,455,658)

@@ -32,7 +32,7 @@ func old_profiles():
 	var v1 := store.read("res://tests/fixtures/browser.json")
 	var v2 := store.read("res://tests/fixtures/godot-v2.json")
 	for data in [v1,v2]:
-		check(data.get("version") == 8 and data.play_mode == Explorer.ANIMAL and data.appearance == Explorer.defaults(),
+		check(data.get("version") == 9 and data.play_mode == Explorer.ANIMAL and data.appearance == Explorer.defaults(),
 			"legacy profile starts in animal mode with the full base wardrobe")
 	check(v1.run.caught == [0], "v1 browser meadow preserved")
 	check(v2.hero == 1 and v2.run.task.seed == 1729 and v2.run.hinted and not v2.motion
@@ -189,7 +189,8 @@ func app_profiles():
 	app.current.stop()
 	check(progress(model.data) == saved and model.question() == question,"clothes, mode, listening and browsing leave rescue and jar unchanged")
 	app.go("garden")
-	app.current.lead(0)
+	app.current.get_node("GardenParty").pressed.emit()
+	app.current.panel.get_node("GardenPet0").pressed.emit()
 	check(model.data.hero == 0 and model.data.play_mode == Explorer.EXPLORER and model.data.appearance == outfit,
 		"Garden quick selection preserves outfit and mode")
 	app.go("village")

@@ -10,6 +10,8 @@ const Store = preload("res://core/save_store.gd")
 const Learning = preload("res://core/learning.gd")
 
 var store := Store.new()
+const Setup = preload("res://tests/marsh_setup.gd")
+
 var checks := 0
 var failures := 0
 
@@ -202,6 +204,7 @@ func same_profile(p: Dictionary, earlier: Dictionary, label_text: String):
 	check(reloaded == p,label_text+" round trip")
 	var shared := reloaded.duplicate(true)
 	shared.erase("marsh")
+	shared.erase("picnic")
 	shared.version = 7
 	check(shared == earlier,label_text+" preserves every non-marsh field")
 	return reloaded
@@ -227,6 +230,7 @@ func migrations():
 		var v7 := p.duplicate(true)
 		v7.version = 7
 		v7.erase("marsh")
+		v7.erase("picnic")
 		var current := store.decode(v7)
 		check(current.marsh == Marsh.fresh(),"v7 "+rescue+" starts untouched")
 		check(current.rain.built == ["raft"] and current.rain.grants == 2 and not current.learning.practice.is_empty()
@@ -271,7 +275,7 @@ func migrations():
 				"replay": bad.marsh.practice.step = "celebrate"
 			check(store.decode(bad).is_empty() and not store.store(bad) and store.read(store.slot) == current,"reject "+fault+" with "+rescue+" and retain slot")
 		var filename := store.slot+"-export.json"
-		check(store.store(current,filename) and store.read(filename) == current,"exact schema v8 export and import "+rescue)
+		check(store.store(current,filename) and store.read(filename) == current,"exact schema v9 export and import "+rescue)
 	var no_bridge := p.duplicate(true)
 	Marsh.start(no_bridge.marsh,no_bridge)
 	no_bridge.marsh.anchor = "concert"
@@ -285,8 +289,85 @@ func migrations():
 	corrupt.close()
 	check(store.restore() == backup and not store.warning.is_empty(),"corrupt main slot recovers the last good backup")
 
+func rotation_regression():
+	var counts := [0,0,0,0]
+	for read in 3:
+		for math in 3:
+			for read_next in 3:
+				for math_next in 3:
+					var p := Adventure.new().data
+					Setup.prepare(p,read,math)
+					p.reading.mode = read_next
+					p.math.mode = math_next
+					check(store.store(p),"save the completed miniature and new settings")
+					p = store.restore()
+					var previous := p.duplicate(true)
+					var before: Dictionary = previous.marsh
+					Marsh.start(p.marsh,p,true)
+					var saved := store.store(p)
+					var group := int(read != read_next)+2*int(math != math_next)
+					counts[group] += int(saved)
+					check(saved,"save rotation %d/%d → %d/%d" % [read,math,read_next,math_next])
+					if not saved:
+						check(store.restore() == previous,"rejected transition keeps the previous snapshot")
+						continue
+					check(store.restore() == p and p.marsh.round == before.round and p.marsh.concert == before.concert
+						and p.marsh.awards == before.awards,"rotation keeps the real bridge, show and reward")
+					for i in 2:
+						var band: int = [read_next,math_next][i]
+						var group_name: String = ["scores","layouts"][i]
+						var task: String = ["score","layout"][i]
+						var examples := Marsh.examples(group_name,band)
+						var next: int = before.rotation[i][band]
+						check(p.marsh.practice[task].id == examples[next].id,"changed band uses its current cursor")
+						for inactive in 3:
+							if inactive != band:
+								check(p.marsh.rotation[i][inactive] == before.rotation[i][inactive],"inactive cursor stays intact")
+					p = store.restore()
+					Setup.finish(p.marsh)
+					check(store.store(p),"complete the changed practice")
+					p.reading.mode = read
+					p.math.mode = math
+					for replay in 4:
+						var cursors: Array = p.marsh.rotation.duplicate(true)
+						Marsh.start(p.marsh,p,true)
+						check(p.marsh.practice.score.id == Marsh.examples("scores",read)[cursors[0][read]].id
+							and p.marsh.practice.layout.id == Marsh.examples("layouts",math)[cursors[1][math]].id,
+							"switch back and rotate through wraparound")
+						check(store.store(p) and store.restore() == p,"each wrapped selection survives production storage")
+						p = store.restore()
+						Setup.finish(p.marsh)
+	print("Moonbridge rotation saves [unchanged, reading, math, both] ",counts," / [9, 18, 18, 36].")
+	check(counts == [9,18,18,36],"all 81 transitions round-trip")
+
+func rotation_auto_save():
+	var p := Adventure.new().data
+	Setup.prepare(p,0,0)
+	p.reading.mode = -1
+	p.math.mode = -1
+	var reading := Learning.state(p,"missing_word")
+	reading.epoch = 1
+	reading.aid = true
+	reading.recent = [[1,1,true,0,1]]
+	var math := Learning.state(p,"missing_addend")
+	math.recent = [[2,0,false,0,0]]
+	check(store.store(p),"production Auto evidence saves")
+	p = store.restore()
+	Marsh.start(p.marsh,p,true)
+	check(p.marsh.practice.score.band == 1 and p.marsh.practice.score.aid and p.marsh.practice.layout.band == 2,
+		"Auto resumes at different reading and math bands from the previous miniature")
+	check(store.store(p) and store.restore() == p,"Auto mixed bands save through temporary validation")
+	var first: String = Marsh.expected(p.marsh.practice)[0]
+	Marsh.play(p.marsh,first)
+	var prior: Dictionary = p.marsh.duplicate(true)
+	p.math.mode = 0
+	check(not Marsh.start(p.marsh,p,true) and store.store(p) and store.restore().marsh == prior,
+		"a settings change during an unfinished miniature keeps its original recipes and prefix")
+
 func run():
 	store.slot = "user://moonbridge-%d.json" % OS.get_process_id()
+	rotation_regression()
+	rotation_auto_save()
 	verify_content()
 	variants()
 	all_exact_fits()

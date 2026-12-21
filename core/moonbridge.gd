@@ -148,7 +148,9 @@ static func decode(raw) -> Dictionary:
 			if not FLOW.number(cursor,0,rows.size()-1):
 				return {}
 			var latest: Dictionary = result.practice.get(key,{})
-			if latest.get("band") != band:
+			# The snapshot retains only the most recent miniature. Earlier practice
+			# may have advanced any other cursor since the real bridge was built.
+			if result.practice.is_empty():
 				latest = result.round.get(key,{})
 			if latest.get("band") == band:
 				if rows[posmod(int(cursor)-1,rows.size())].id != latest.id:

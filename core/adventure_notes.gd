@@ -93,8 +93,12 @@ static func marsh_entry(d: Dictionary) -> Array:
 	return ["Moonbridge",status,action,target,"marsh"]
 
 static func marsh_cue(d: Dictionary) -> String:
-	match MARSH.stage(d.marsh):
+	var m: Dictionary = d.marsh
+	if m.practice.get("step","island") != "island":
+		return "Resume practice"
+	match MARSH.stage(m):
 		"arrival": return "Visit"
 		"score": return "Play the reeds"
 		"build": return "Finish bridge"
+		"island": return "Meet the frogs"
 	return "Hear the frogs"

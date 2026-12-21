@@ -60,6 +60,14 @@ Pip can visit the marsh from a fresh map, via the Pebblebrook ferry sign or thro
 
 Schema v8 adds marsh progress alongside earlier adventures. Reading and math freeze independently for each round. The content includes nine reed scores and nine bridge layouts across three bands, all pending adult review. The shared quest graph checks both banks and the return trip. The [Moonbridge review sheet](moonbridge-review.md) records the worked examples and leaves room for new family observations.
 
+## 0.8 • The Living Garden and Pip’s Starlight Picnic
+
+The garden is a walkable home for the party. Rescue stars light its garland one by one. The village lamp, keepsakes, Firefly Post postcards and Moonbridge music box reflect saved adventures. The five legacy gift pairs have preview, confirm and cancel.
+
+Pip’s picnic has 18 place cards and nine layouts. Children choose a cloth and distribute berries between two plates, then save their table in sunshine or starlight. Schema v9 keeps the finished arrangement visible when a new invitation is paused. The Moonbridge rotation fix preserves the latest miniature and independent per-band cursors after a settings change.
+
+The [picnic review sheet](starlight-picnic-review.md) awaits adult review. The family card asks the child to explain the lights, fix an uneven share, show a keepsake and find their table after restarting. The earlier verified family result covers the Pebblebrook storm and keepsake.
+
 ## 1.0 • family release
 
 Target the Mac used at home first. Validate an exported app on a second device, offline operation, controller and keyboard navigation, text size, speech fallback and save restoration. Test web and tablet exports separately before promising parity. Keep save migration fixtures with every release. Document art sources and licenses before publishing. A future cooperative mode can start with two people sharing one screen. Online play would require its own privacy and safety design.

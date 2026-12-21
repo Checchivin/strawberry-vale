@@ -6,6 +6,7 @@ const Explorer = preload("res://core/explorer.gd")
 const PartyPage = preload("res://ui/party.gd")
 const AdventuresPage = preload("res://ui/adventures.gd")
 const MapPage = preload("res://ui/map.gd")
+const GardenPage = preload("res://ui/garden.gd")
 const HomePage = preload("res://ui/home.gd")
 const QuestPage = preload("res://ui/quest.gd")
 const MeadowPage = preload("res://ui/meadow.gd")
@@ -21,6 +22,9 @@ var route := ""
 var route_from := ""
 var last_rescue := 1
 var gift_id := 0
+var garden_gift := false
+var garden_return := "GardenEntry"
+var friends_garden := false
 var pending_id := 1
 var story_id := 0
 var story_from := "guide"
@@ -53,6 +57,8 @@ func go(dest: String, focus_name := ""):
 	if is_instance_valid(current):
 		if current.has_method("cancel_input"):
 			current.cancel_input()
+		if route == "garden" or route == "gift":
+			player.stop()
 		if route == "marsh":
 			marsh_retry = current.suspend_retry()
 			player.stop()
@@ -62,6 +68,7 @@ func go(dest: String, focus_name := ""):
 	route = dest
 	match dest:
 		"map": current = MapPage.new()
+		"garden","gift": current = GardenPage.new()
 		"adventures": current = AdventuresPage.new()
 		"quest": current = QuestPage.new()
 		"village": current = VillagePage.new()
@@ -90,6 +97,26 @@ func _unhandled_key_input(event):
 		if not current.dismiss():
 			go("map", "FriendsEntry" if route == "friends" else "")
 		get_viewport().set_input_as_handled()
+
+func open_garden(from := "GardenEntry"):
+	garden_return = from
+	go("garden")
+
+func open_garden_gift(index: int):
+	gift_id = index
+	garden_gift = true
+	go("gift")
+
+func open_friends_from_garden():
+	friends_garden = true
+	go("friends")
+
+func leave_friends():
+	if friends_garden:
+		friends_garden = false
+		go("garden","GardenFriends")
+	else:
+		go("map","FriendsEntry")
 
 func open_village(marker: String):
 	village_highlight = marker

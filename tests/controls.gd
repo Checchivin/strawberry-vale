@@ -45,7 +45,8 @@ func run():
 	if not expect_route("result"): return
 	await click(Vector2(751,657))
 	if not expect_route("gift"): return
-	await click(Vector2(427,430))
+	await click(app.current.panel.get_node("GiftChoice0").get_global_rect().get_center())
+	await click(app.current.panel.get_node("ConfirmGift").get_global_rect().get_center())
 	if not expect_route("garden"): return
 	await click(Vector2(102,49))
 	if not expect_route("map"): return

@@ -12,6 +12,8 @@ var app
 var slot := ""
 var output := ""
 var failures := 0
+const Setup = preload("res://tests/marsh_setup.gd")
+
 var checks := 0
 var keyboard := true
 
@@ -335,6 +337,46 @@ func pointer_journey():
 	check(app.route == "map","pointer returns to map")
 	await unload()
 
+func parent_rotation():
+	keyboard = true
+	var p := Setup.Adventure.new().data
+	Setup.prepare(p,0,0)
+	var save := Store.new()
+	save.slot = slot
+	check(save.store(p),"save one completed practice before the Parent settings journey")
+	await launch()
+	await act("ParentsEntry")
+	await act("ReadingLevel")
+	await key(KEY_ESCAPE)
+	check(app.route == "map" and app.model.data.reading.mode == 1,"change only reading from Parent settings")
+	await act("MarshEntry")
+	await visit("workshop")
+	await act("StartPractice")
+	var saved: bool = app.current.pending.is_empty() and data().practice.score.band == 1
+	if not saved and not app.current.pending.is_empty():
+		await act("RetryMarsh")
+	check(saved,"Parent settings → workshop writes a Growing score after an earlier Getting started practice")
+	check(data().round == p.marsh.round and data().concert == "shell","parent change preserves the original bridge and concert")
+	if saved:
+		var completed: Dictionary = data().duplicate(true)
+		Setup.finish(completed)
+		check(app.save_fields({"marsh":completed}),"finish the new practice to arrange an I/O failure")
+		await act("MarshMap")
+		await act("MarshEntry")
+		await visit("workshop")
+		app.store.slot = slot+"/missing/workshop.json"
+		await act("StartPractice")
+		var attempted: Dictionary = app.current.pending.get("data",{})
+		check(not attempted.is_empty() and data() == completed,"an inaccessible path preserves the completed miniature")
+		await act("RetryMarsh")
+		check(data() == completed,"Retry stays pending while the path is inaccessible")
+		app.store.slot = slot
+		await act("RetryMarsh")
+		check(not attempted.is_empty() and data() == attempted and app.store.restore().marsh == attempted,
+			"Retry writes the same new score and stock once the slot is available")
+
+	await unload()
+
 func run():
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
@@ -343,11 +385,13 @@ func run():
 	Engine.max_fps = 90
 	create_timer(100,true,false,true).timeout.connect(func(): printerr("Marsh controls timed out"); quit(1))
 	var base := "user://marsh-controls-%d" % OS.get_process_id()
+	slot = base+"-parent.json"
+	await parent_rotation()
 	slot = base+"-keys.json"
 	await keyboard_journey()
 	slot = base+"-pointer.json"
 	await pointer_journey()
-	for profile in [base+"-keys.json",base+"-pointer.json"]:
+	for profile in [base+"-keys.json",base+"-pointer.json",base+"-parent.json"]:
 		for suffix in ["",".bak",".tmp"]:
 			if FileAccess.file_exists(profile+suffix):
 				DirAccess.remove_absolute(profile+suffix)
