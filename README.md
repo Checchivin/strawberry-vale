@@ -1,4 +1,4 @@
-# Starberry Vale 0.6.1
+# Starberry Vale 0.7.0
 
 A family learning adventure in Godot 4. Pip and five friends explore a valley where numbers and words bring back the stars. This is the editable Godot project. The original browser game remains a separate edition. There are no accounts, purchases, ads, analytics or external dependencies in the game.
 
@@ -7,8 +7,8 @@ A family learning adventure in Godot 4. Pip and five friends explore a valley wh
 1. Extract the ZIP and keep its contents together.
 2. Open the standard Godot 4 editor. The project was tested in Godot 4.7 stable with the Compatibility renderer. No C# setup is needed.
 3. In Project Manager choose **Import**, select **project.godot** in the extracted folder, then open the project. Let asset importing finish.
-4. Click **Run Project** in the upper right or press F5 (Fn + F5 on some Mac keyboards). The map opens directly. The map and standard screens are built at runtime. Open `ui/pebblebrook.tscn` to edit the village or `ui/explorer_actor.tscn` to inspect the explorer’s layers and pivots.
-5. Click **Village** and follow the little storm to the Rain Bell, **Play** to rescue Clover, or **Trails** for a quick movement game.
+4. Click **Run Project** in the upper right or press F5 (Fn + F5 on some Mac keyboards). The map opens directly. The map and standard screens are built at runtime. Open `ui/pebblebrook.tscn` to edit the village, `ui/glowreed_marsh.tscn` to edit the marsh, or `ui/explorer_actor.tscn` to inspect the explorer’s layers and pivots.
+5. Click **Village** and follow the little storm to the Rain Bell, **Play** to rescue Clover, **Glowreed Marsh** to visit Nori, or **Trails** for a quick movement game.
 
 This archive contains the project source. You can run it directly from the editor. A standalone Mac application would be a separate export.
 
@@ -16,7 +16,7 @@ This archive contains the project source. You can run it directly from the edito
 
 Open the original game in the same browser and file location where you played. Select the gear and **Save a copy**. In Godot, run the project, click the gear, choose **Import save**, select that JSON and review the star total before confirming. Import replaces the active Godot profile. Use **Export save** first if you want to keep an existing Godot profile too.
 
-Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.6.1 writes schema v7 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
+Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.7.0 writes schema v8 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v7 start with an untouched marsh. Godot v7 imports keep the entire Firefly Post adventure. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
 
 The companion ID, play mode and outfit are saved separately. The Leaf Badge and Lantern Pin unlock directly from rescue and village progress. Validated temporary files and backups protect the last working profile. If an outfit write fails, **Retry** keeps the draft available and **Cancel** discards it. If a progress or village write fails, use **Retry save**. A browser never receives updates from Godot.
 
@@ -34,7 +34,7 @@ The companion ID, play mode and outfit are saved separately. The Leaf Badge and 
 - The first two completed storms each earn a smooth reed and a sky bead. At the **Workbench**, place one reed and one bead, preview a keepsake, then choose **Build**. The Rain Chime hangs by the cottage. The Lily Raft sails on the restored pool. You can bank both pairs and build in either order. Replays keep the filled pool and built keepsakes. Tap a keepsake or walk to it and press **E**.
 - **Village** or Escape closes the foreground panel and returns control to town. **Map** returns directly to the map. Tab and Enter operate panel controls. The bell, bench, pond and lantern can be visited independently.
 
-- On the map, **My Adventures** shows the next useful action for the lantern, Rain Bell, workbench and mail. Choosing an action highlights a village landmark. A bench entry can be ready while another storm is underway.
+- On the map, **My Adventures** has tabs for Pebblebrook and Glowreed Marsh. Each action highlights a landmark in that region. The Pebblebrook tab shows the lantern, Rain Bell, workbench and mail. A bench entry can be ready while another storm is underway.
 - Meet **Flick** at the **Village Post**. Pick up a letter, read the address and choose **Stepping Lights** or **Resting Bloom**. Walk past both light stones to wake them, or visit the bloom and wake the fireflies with your companion. Light the path and find the correct mailbox. Each mailbox keeps its raised flag after the first delivery. Visit it again to read the reply, or open **Stamp book** at the post.
 - The village **Mail** button shows the letter’s next action, optional Listen and any available Hint. **Village tasks** brings back the lantern instructions. Escape or **Village** closes the mail panel. **Map** leaves the letter ready to continue later.
 
@@ -59,9 +59,20 @@ Schema v6 stores the helper, action position or step, clue ID and order, drop ta
 
 ## Firefly Post authoring and saves
 
-The first part of the 0.7 roadmap takes place in Pebblebrook because the family playtest result is still pending. The post holds one letter at a time. The saved turn rotates Acorn, Feather and Moon, and alternates their clue variants on later visits. Reading and math use the same read-only difficulty lookup as the Rain Bell and freeze independently when a letter is accepted. The post has its own route, partial light array, hints, wrong mailbox and receipt. Stamps and mailbox flags share the same durable record. **Retry save** commits a posting or other action after a failed write.
+The post holds one letter at a time. The saved turn rotates Acorn, Feather and Moon, and alternates their clue variants on later visits. Reading and math use the same read-only difficulty lookup as the Rain Bell and freeze independently when a letter is accepted. The post has its own route, partial light array, hints, wrong mailbox and receipt. Stamps and mailbox flags share the same durable record. **Retry save** commits a posting or other action after a failed write.
 
 `content/firefly_post.json` defines locations, links, hints, allowed actions, numeric bounds and one-time rewards. For example, the `lights` step links to `deliver` with `"action": "check_lights"` and `"requires": ["travel"]`. A location ID references an authored scene marker, and the validator checks its approach along the same walkable ground as the player. A link can grant an illustrated reward with `"once": true`. The test-only `post_quest_example.json` uses the same transition code to visit the bloom before the post and award a different sketch. See the [Firefly Post review sheet](docs/firefly-post-review.md) for every clue, answer, distractor and hint. The supported review values are `pending adult review` and `reviewed`. All new clues await adult review.
+
+## Glowreed Marsh and Moonbridge authoring
+
+- Visit from the map, the ferry sign on Pebblebrook’s far bank, or **My Adventures → Glowreed Marsh**. Pip can travel on a fresh profile. Tap a sign to walk up to it or use arrows or WASD and press **E** nearby. Tab and Enter also operate signs and panels.
+- Read the score at the workshop. The score stays on screen as you visit Bell, Drum and Shell. Each correct press adds a picture. **Listen** reads the printed words when a system voice is available. **Hint** gives the next cue. **Clear score** starts the sequence again.
+- Pick planks at the workshop and check the fit. **Undo** removes the last loose piece or the overhang preview. **Clear loose pieces** keeps the fixed span. After the fit saves, walk across, touch the moon lily and choose a concert leader. The memento appears on the marsh journal tab.
+- Revisit the stage to change the performance or try a **New practice** at the workshop. The miniature span uses the next score and layout for the currently selected bands. The saved bridge and canopy stay available. **Map** leaves a paused round ready to resume.
+
+`content/moonbridge.json` uses the shared graph with kind `marsh`. Its location IDs refer to the editable approaches in `ui/glowreed_marsh.tscn`. The validator tests both versions of the ground, including the ferry and workshop before repair and the stage after repair. Stock entries are individual pieces, including when their lengths match. Middle and upper layouts require multiple distinct length combinations. The [Moonbridge review sheet](docs/moonbridge-review.md) lists the answers, hints and editorial status.
+
+Keep the v1 score and plank recipe IDs, content order, text and stock stable for paused saves. Use a new recipe version to change a shipped recipe’s meaning. Schema v8 persists the ordered plank identities on the real span, progress on an optional miniature, the last safe landmark and the one-time memento. **Retry save** keeps a failed repair or performance draft available while the marsh remains open.
 
 ## Reading content and adult review
 
@@ -90,6 +101,8 @@ Adult review checklist:
 | core/walk_history.gd | Follower positions sampled along the leader’s path |
 | core/quest_flow.gd, core/delivery.gd and content/firefly_post.json | Quest graph validation, letter state and authored delivery |
 | ui/adventures.gd, ui/post_panel.gd and assets/post/ | Village journal, mail interface and original post artwork |
+| core/moonbridge.gd, core/marsh_ground.gd and content/moonbridge.json | Frozen marsh rounds, graph transitions and scene geometry |
+| ui/glowreed_marsh.tscn, ui/glowreed_marsh.gd and assets/marsh/ | Editable boardwalk, workshop and concert |
 | core/rain_bell.gd and content/rain_bell.json | Weather puzzle choices, replay, materials and validated clue content |
 | ui/rain_panel.gd and assets/rain/ | Weather and workbench panels, original scenery and prop art |
 | core/village.gd | Frozen village tasks, quest transitions and independent progress |
@@ -114,7 +127,7 @@ rsync -a --exclude .git --exclude .godot ./ "$isolated/project/"
   set -e
   godot --headless --import
   godot --headless --quit-after 3
-  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls
+  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls moonbridge marsh_controls
   do
     godot --headless --script "tests/${suite}.gd"
   done
@@ -127,17 +140,31 @@ The weather model suite checks every helper and band combination, imports v1–v
 
 Run the quest checker with `godot --headless --script tests/content_validation.gd`. Pass `-- path/to/quest.json` to validate another local definition and get file and ID diagnostics. In an isolated project, `godot --script tests/delivery_controls.gd -- /absolute/path/to/existing/output-folder` captures graphical checks at 1280×800 and 960×600.
 
-## Five-minute family playtest
+In an isolated project, run `godot --script tests/marsh_controls.gd -- /absolute/path/to/existing/output-folder` for the marsh journeys and both window sizes. Validate the production definition with `godot --headless --script tests/content_validation.gd -- res://content/moonbridge.json`.
+
+## Five-minute Moonbridge family card
+
+1. Ask the child to find **Glowreed Marsh** from the map and follow Nori’s request.
+2. At the workshop, ask them to show how to fix a plank that sticks out. If needed, fill most of a Growing or Exploring layout and try a longer plank.
+3. Ask them to cross with their friend and choose a leader for the frogs.
+4. Restart from the map and let them find the concert again.
+
+Finding the marsh ____________________
+
+Fixing a plank ______________________
+
+Crossing with a friend ________________
+
+Finding the concert after restarting ____________________
+
+## Firefly Post family observations
 
 1. Open **My Adventures**, find the waiting letter and let your child lead Flick to the post.
 2. Ask them to show where the letter belongs. Pick a route, then try adding one extra light. Ask them to show how to fix the count.
 3. Post the letter, read the reply and restart. Ask where the stamp went and have them point to the mailbox with its flag up. Try the other route on the next letter.
-4. If Pebblebrook’s earlier playtest is still pending, check that the child finds the storm, uses help or recovers from a miss, restores the pool, builds a keepsake and can find it after restarting. This can be a separate visit.
 
 **Delivery observation** ____________________
 
-**Weather and keepsake observation** ____________________
-
 ## Open-source use
 
-Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. The weather, materials and keepsake SVGs in `assets/rain/` were drawn for this milestone. The bell and chime sounds are original synthesized note sequences in `main.gd`. Flick, the envelope, the three mailbox and stamp illustrations, and the route props were drawn for this milestone in `assets/post/`. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.
+Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. The weather, materials and keepsake SVGs in `assets/rain/` were drawn for this milestone. The bell and chime sounds are original synthesized note sequences in `main.gd`. Flick, the envelope, the three mailbox and stamp illustrations, and the route props were drawn for this milestone in `assets/post/`. The layered marsh scenery, ferry emblem, instruments, Nori, frogs and Moonbridge memento are original SVGs in `assets/marsh/`. The three concert patterns use the project’s local sound synthesizer. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.

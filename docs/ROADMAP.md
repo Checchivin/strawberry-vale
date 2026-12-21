@@ -44,19 +44,21 @@ Rumblebud has lost the rain bell’s clapper. Pip can find it on a fresh map. Ot
 
 Schema v6 keeps the encounter separate from the lantern, rescue and practice sessions. Tasks use the current subject settings when a storm begins, then keep those choices while paused. The bell and workbench award and spend whole pairs in validated save transitions. New weather clues are pending adult review. The [review sheet](rain-bell-review.md) and README describe the tasks, art credits and test commands.
 
-**Family exit test** — Follow the storm with Pip, refill the pool, build a keepsake and find it after restarting. Replay using a second companion to see a different action. Multiplayer, equipment systems and broader combat remain later work.
+**Family result** — The family confirmed that the child found the storm, recovered from a mistake, restored the pool, built a keepsake and found it after restarting. This clears the condition for a second region.
 
 ## 0.6.1 • The Firefly Post and quest tools
 
-The family playtest is pending, so Flick’s delivery takes place on Pebblebrook’s existing lawn and brook path. Read a letter, choose the stepping lights or flower route, light the path and deliver it to one of three homes. The raised flags and matching stamps survive revisits. My Adventures links the four village activities without starting them.
+Flick’s delivery takes place on Pebblebrook’s lawn and brook path. Read a letter, choose the stepping lights or flower route, light the path and deliver it to one of three homes. The raised flags and matching stamps survive revisits. My Adventures links the four village activities without starting them.
 
 Schema v7 keeps delivery state alongside the earlier saves. The local quest graph, scene reachability checks and review sheet are in use for the Firefly Post. All 18 new clues are pending adult review.
 
-**Family exit test** — Show where the letter belongs, undo one extra light, find the stamp after restarting, and complete the Rain Bell and keepsake observations if still pending.
+**Family exit test** — Show where the letter belongs, undo one extra light and find the stamp after restarting. The family’s Firefly Post observations are pending.
 
-## 0.7 • a second region
+## 0.7 • Glowreed Marsh and the Moonbridge
 
-Only after the first village passes the playtest, add a new region with its own characters, art, traversal and stories. Reuse the delivery quest definitions and scene checks. Validate authored paths, saves and rewards before release. Expand toward later elementary skills in reviewed units. Track which units actually exist.
+Pip can visit the marsh from a fresh map, via the Pebblebrook ferry sign or through My Adventures. Read a score, play it around the boardwalk, then fit the planks across the gap. Walk across the bridge you built and pick a leader for the frogs. The concert lights the canopy and awards one Moonbridge memento. Return to hear another performance or try new layouts on the miniature span.
+
+Schema v8 adds marsh progress alongside earlier adventures. Reading and math freeze independently for each round. The content includes nine reed scores and nine bridge layouts across three bands, all pending adult review. The shared quest graph checks both banks and the return trip. The [Moonbridge review sheet](moonbridge-review.md) records the worked examples and leaves room for new family observations.
 
 ## 1.0 • family release
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 [ext_resource type="Texture2D" path="res://assets/village/lawn.svg" id="1"]
 [ext_resource type="Texture2D" path="res://assets/village/cottage.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/village/bridge.svg" id="3"]
@@ -22,6 +22,8 @@
 [ext_resource type="Texture2D" path="res://assets/post/moon.svg" id="20"]
 [ext_resource type="Texture2D" path="res://assets/post/light.svg" id="21"]
 [ext_resource type="Texture2D" path="res://assets/post/flower.svg" id="22"]
+
+[ext_resource type="Texture2D" path="res://assets/marsh/ferry.svg" id="23"]
 
 [node name="Pebblebrook" type="Node2D"]
 
@@ -355,6 +357,17 @@ position = Vector2(12, -26)
 position = Vector2(0, -31)
 texture = ExtResource("20")
 scale = Vector2(0.8, 0.8)
+
+[node name="marsh_ferry" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(1009, 549)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/marsh_ferry"]
+position = Vector2(15, -51)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/marsh_ferry"]
+position = Vector2(0, -25)
+scale = Vector2(0.50, 0.50)
+texture = ExtResource("23")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true

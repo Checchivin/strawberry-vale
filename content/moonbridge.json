@@ -1,0 +1,390 @@
+{
+  "id": "moonbridge",
+  "version": 1,
+  "kind": "marsh",
+  "region": "glowreed_marsh",
+  "locations": [
+    {
+      "id": "ferry",
+      "marker": "ferry",
+      "label": "Pebblebrook ferry",
+      "art": "res://assets/marsh/ferry.svg",
+      "bank": "near"
+    },
+    {
+      "id": "bell",
+      "marker": "bell",
+      "label": "Bell",
+      "art": "res://assets/marsh/bell.svg",
+      "bank": "near"
+    },
+    {
+      "id": "drum",
+      "marker": "drum",
+      "label": "Drum",
+      "art": "res://assets/marsh/drum.svg",
+      "bank": "near"
+    },
+    {
+      "id": "shell",
+      "marker": "shell",
+      "label": "Shell",
+      "art": "res://assets/marsh/shell.svg",
+      "bank": "near"
+    },
+    {
+      "id": "workshop",
+      "marker": "workshop",
+      "label": "Workshop",
+      "art": "res://assets/marsh/workshop.svg",
+      "bank": "near"
+    },
+    {
+      "id": "concert",
+      "marker": "concert",
+      "label": "Concert",
+      "art": "res://assets/marsh/canopy.svg",
+      "bank": "island"
+    },
+    {
+      "id": "lily",
+      "marker": "lily",
+      "label": "Moon lily",
+      "art": "res://assets/marsh/lily.svg",
+      "bank": "island"
+    }
+  ],
+  "start": "score",
+  "exit": "celebrate",
+  "rewards": [
+    {
+      "id": "moonbridge_memento",
+      "label": "Moonbridge memento",
+      "art": "res://assets/marsh/memento.svg"
+    }
+  ],
+  "steps": [
+    {
+      "id": "score",
+      "place": "workshop",
+      "goal": "Play the printed score.",
+      "links": [
+        {
+          "action": "finish_score",
+          "to": "build",
+          "requires": []
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "place": "workshop",
+      "goal": "Fill the gap with planks.",
+      "links": [
+        {
+          "action": "repair_span",
+          "to": "island",
+          "requires": [
+            "score"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "island",
+      "place": "concert",
+      "goal": "Choose an instrument for the frogs.",
+      "links": [
+        {
+          "action": "perform",
+          "to": "celebrate",
+          "requires": [
+            "score",
+            "build"
+          ],
+          "grant": {
+            "reward": "moonbridge_memento",
+            "once": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "celebrate",
+      "place": "concert",
+      "goal": "Hear the frogs again.",
+      "links": []
+    }
+  ],
+  "scores": [
+    {
+      "id": "b_then_s",
+      "band": 0,
+      "text": "Find B. Then find S.",
+      "notes": [
+        "bell",
+        "shell"
+      ],
+      "hints": [
+        "Look for a name that starts with B.",
+        "Look for a name that starts with S."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "d_then_b",
+      "band": 0,
+      "text": "Find D. Then find B.",
+      "notes": [
+        "drum",
+        "bell"
+      ],
+      "hints": [
+        "Look for a name that starts with D.",
+        "Look for a name that starts with B."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "s_then_d",
+      "band": 0,
+      "text": "Find S. Then find D.",
+      "notes": [
+        "shell",
+        "drum"
+      ],
+      "hints": [
+        "Look for a name that starts with S.",
+        "Look for a name that starts with D."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "drum_twice",
+      "band": 1,
+      "text": "Tap the Drum twice. End with the Bell.",
+      "notes": [
+        "drum",
+        "drum",
+        "bell"
+      ],
+      "hints": [
+        "Play the Drum next.",
+        "Play the Drum next.",
+        "Play the Bell next."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "shell_twice",
+      "band": 1,
+      "text": "Play the Bell. Then tap the Shell twice.",
+      "notes": [
+        "bell",
+        "shell",
+        "shell"
+      ],
+      "hints": [
+        "Play the Bell next.",
+        "Play the Shell next.",
+        "Play the Shell next."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "bell_twice",
+      "band": 1,
+      "text": "Play the Bell twice. Finish with the Drum.",
+      "notes": [
+        "bell",
+        "bell",
+        "drum"
+      ],
+      "hints": [
+        "Play the Bell next.",
+        "Play the Bell next.",
+        "Play the Drum next."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "bell_last",
+      "band": 2,
+      "text": "The Bell comes last. Play the Shell just before it. Start with the Drum.",
+      "notes": [
+        "drum",
+        "shell",
+        "bell"
+      ],
+      "hints": [
+        "Play the Drum next.",
+        "Play the Shell next.",
+        "Play the Bell next."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "drum_last",
+      "band": 2,
+      "text": "The Drum ends the song. The Bell goes just before the Drum. The Shell opens the song.",
+      "notes": [
+        "shell",
+        "bell",
+        "drum"
+      ],
+      "hints": [
+        "Play the Shell next.",
+        "Play the Bell next.",
+        "Play the Drum next."
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "shell_last",
+      "band": 2,
+      "text": "The Shell comes after the Drum. The Bell goes before both.",
+      "notes": [
+        "bell",
+        "drum",
+        "shell"
+      ],
+      "hints": [
+        "Play the Bell next.",
+        "Play the Drum next.",
+        "Play the Shell next."
+      ],
+      "review": "pending adult review"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "four_singles",
+      "band": 0,
+      "total": 4,
+      "fixed": 0,
+      "stock": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "three_singles",
+      "band": 0,
+      "total": 3,
+      "fixed": 0,
+      "stock": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "five_singles",
+      "band": 0,
+      "total": 5,
+      "fixed": 0,
+      "stock": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "sum_seven",
+      "band": 1,
+      "total": 7,
+      "fixed": 0,
+      "stock": [
+        2,
+        2,
+        3,
+        4,
+        5
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "sum_six",
+      "band": 1,
+      "total": 6,
+      "fixed": 0,
+      "stock": [
+        1,
+        2,
+        2,
+        3,
+        4
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "sum_nine",
+      "band": 1,
+      "total": 9,
+      "fixed": 0,
+      "stock": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "missing_five",
+      "band": 2,
+      "total": 13,
+      "fixed": 8,
+      "stock": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "missing_six",
+      "band": 2,
+      "total": 16,
+      "fixed": 10,
+      "stock": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "review": "pending adult review"
+    },
+    {
+      "id": "missing_seven",
+      "band": 2,
+      "total": 19,
+      "fixed": 12,
+      "stock": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "review": "pending adult review"
+    }
+  ]
+}

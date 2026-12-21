@@ -1,5 +1,6 @@
 extends RefCounted
 
+const MARSH = preload("res://core/moonbridge.gd")
 const POST = preload("res://core/delivery.gd")
 const RAIN = preload("res://core/rain_bell.gd")
 
@@ -62,3 +63,38 @@ static func map_cue(d: Dictionary) -> String:
 	if d.rain.encounter.get("stage","calm") != "calm":
 		return "Rain Bell paused"
 	return "Post is open"
+
+
+static func marsh_entry(d: Dictionary) -> Array:
+	var m: Dictionary = d.marsh
+	var status := ""
+	var action := ""
+	var target := MARSH.destination(m)
+	match MARSH.stage(m):
+		"arrival":
+			status = "Nori and three sleepy frogs are waiting across the water."
+			action = "Visit the marsh"
+		"score":
+			status = "Your reed score is ready to play."
+			action = "Finish the score"
+		"build":
+			status = "The reeds lifted the planks. Your pieces are saved."
+			action = "Finish the bridge"
+		"island","celebrate":
+			if m.practice.get("step","island") != "island":
+				status = "Your miniature bridge is paused. The Moonbridge is open."
+				action = "Resume practice"
+			elif m.concert == "":
+				status = "The Moonbridge is open. Choose a leader for the frogs."
+				action = "Meet the frogs"
+			else:
+				status = MARSH.NAMES[m.concert]+" leads the frogs by the moonlit water."
+				action = "Hear the frogs"
+	return ["Moonbridge",status,action,target,"marsh"]
+
+static func marsh_cue(d: Dictionary) -> String:
+	match MARSH.stage(d.marsh):
+		"arrival": return "Visit"
+		"score": return "Play the reeds"
+		"build": return "Finish bridge"
+	return "Hear the frogs"

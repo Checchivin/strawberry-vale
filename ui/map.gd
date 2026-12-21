@@ -1,6 +1,7 @@
 extends "res://ui/page.gd"
 
 const NOTES = preload("res://core/adventure_notes.gd")
+const FERRY_ART = preload("res://assets/marsh/ferry.svg")
 const MAIL_ART = preload("res://assets/post/envelope.svg")
 
 const SPOTS = [Vector2(232,574),Vector2(622,546),Vector2(1056,475),Vector2(680,337),Vector2(328,220),Vector2(1005,155)]
@@ -45,6 +46,10 @@ func build():
 			pet(i,p.x-46,p.y-60,92,active)
 			if not active:
 				icon("star",p.x+17,p.y-56,38)
+	# The lower bend leaves this destination clear of the rescue sites and village buttons.
+	var marsh := btn("      Glowreed Marsh\n      "+NOTES.marsh_cue(d),752,563,303,83,app.open_marsh,TEAL,24)
+	marsh.name = "MarshEntry"
+	pic(FERRY_ART,766,575,57,57)
 	box(225,674,830,106)
 	var rescue_friend: int = model.leader() if d.hero != next else 0
 	if d.play_mode == Explorer.EXPLORER:
@@ -63,7 +68,7 @@ func build():
 	status = label(msg,353,727,465,40,21,INK,false,HORIZONTAL_ALIGNMENT_LEFT)
 	btn(("Replay" if complete else "Play") if d.run.is_empty() else "Resume",829,691,202,70,site.bind(next),GOLD,31).name = "PlayEntry"
 	btn("Garden",26,693,178,70,app.go.bind("garden"),NAVY)
-	var journal := btn("     My Adventures",1077,560,177,38,app.go.bind("adventures"),NAVY,16)
+	var journal := btn("     My Adventures",1077,560,177,38,app.open_adventures.bind(app.journal_region),NAVY,16)
 	journal.name = "AdventuresEntry"
 	pic(MAIL_ART,1085,569,24,20)
 	btn("Village\n"+NOTES.map_cue(d),1077,601,177,64,app.go.bind("village"),GOLD,19).name = "VillageEntry"

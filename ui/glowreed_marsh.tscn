@@ -1,0 +1,253 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/marsh/water.svg" id="water"]
+[ext_resource type="Texture2D" path="res://assets/marsh/banks.svg" id="banks"]
+[ext_resource type="Texture2D" path="res://assets/marsh/reeds.svg" id="reeds"]
+[ext_resource type="Texture2D" path="res://assets/marsh/canopy.svg" id="canopy"]
+[ext_resource type="Texture2D" path="res://assets/marsh/nori.svg" id="nori"]
+[ext_resource type="Texture2D" path="res://assets/marsh/frog_sleep.svg" id="frog_sleep"]
+[ext_resource type="Texture2D" path="res://assets/marsh/ferry.svg" id="ferry"]
+[ext_resource type="Texture2D" path="res://assets/marsh/bell.svg" id="bell"]
+[ext_resource type="Texture2D" path="res://assets/marsh/drum.svg" id="drum"]
+[ext_resource type="Texture2D" path="res://assets/marsh/shell.svg" id="shell"]
+[ext_resource type="Texture2D" path="res://assets/marsh/workshop.svg" id="workshop"]
+[ext_resource type="Texture2D" path="res://assets/marsh/lily.svg" id="lily"]
+[ext_resource type="Texture2D" path="res://assets/friends.webp" id="pets"]
+
+[node name="GlowreedMarsh" type="Node2D"]
+
+[node name="Landscape" type="Node2D" parent="."]
+
+[node name="Water" type="Sprite2D" parent="Landscape"]
+position = Vector2(640, 400)
+texture = ExtResource("water")
+scale = Vector2(1, 1)
+
+[node name="Banks" type="Sprite2D" parent="Landscape"]
+position = Vector2(640, 400)
+texture = ExtResource("banks")
+scale = Vector2(1, 1)
+
+[node name="Reeds" type="Sprite2D" parent="Landscape"]
+position = Vector2(640, 400)
+texture = ExtResource("reeds")
+scale = Vector2(1, 1)
+
+[node name="Span" type="Node2D" parent="."]
+
+[node name="Start" type="Marker2D" parent="Span"]
+position = Vector2(614, 386)
+
+[node name="End" type="Marker2D" parent="Span"]
+position = Vector2(885, 419)
+
+[node name="Stage" type="Node2D" parent="."]
+
+[node name="Canopy" type="Sprite2D" parent="Stage"]
+position = Vector2(1064, 298)
+texture = ExtResource("canopy")
+scale = Vector2(1, 1)
+
+[node name="Nori" type="Sprite2D" parent="Stage"]
+position = Vector2(930, 316)
+texture = ExtResource("nori")
+scale = Vector2(0.85, 0.85)
+
+[node name="Frog0" type="Sprite2D" parent="Stage"]
+position = Vector2(1013, 348)
+texture = ExtResource("frog_sleep")
+scale = Vector2(0.94, 0.94)
+
+[node name="Frog1" type="Sprite2D" parent="Stage"]
+position = Vector2(1078, 336)
+texture = ExtResource("frog_sleep")
+scale = Vector2(0.94, 0.94)
+
+[node name="Frog2" type="Sprite2D" parent="Stage"]
+position = Vector2(1143, 348)
+texture = ExtResource("frog_sleep")
+scale = Vector2(0.94, 0.94)
+
+[node name="Walkable" type="Node2D" parent="."]
+
+[node name="LoopNorth" type="ReferenceRect" parent="Walkable"]
+offset_left = 104
+offset_top = 300
+offset_right = 609
+offset_bottom = 350
+mouse_filter = 2
+border_color = Color(0.9, 0.7, 0.33, 1)
+
+[node name="LoopWest" type="ReferenceRect" parent="Walkable"]
+offset_left = 106
+offset_top = 326
+offset_right = 215
+offset_bottom = 536
+mouse_filter = 2
+border_color = Color(0.9, 0.7, 0.33, 1)
+
+[node name="LoopSouth" type="ReferenceRect" parent="Walkable"]
+offset_left = 99
+offset_top = 501
+offset_right = 609
+offset_bottom = 552
+mouse_filter = 2
+border_color = Color(0.9, 0.7, 0.33, 1)
+
+[node name="LoopEast" type="ReferenceRect" parent="Walkable"]
+offset_left = 457
+offset_top = 319
+offset_right = 616
+offset_bottom = 530
+mouse_filter = 2
+border_color = Color(0.9, 0.7, 0.33, 1)
+
+[node name="Island" type="ReferenceRect" parent="Walkable"]
+offset_left = 884
+offset_top = 296
+offset_right = 1194
+offset_bottom = 537
+mouse_filter = 2
+border_color = Color(0.9, 0.7, 0.33, 1)
+
+[node name="Moonbridge" type="ReferenceRect" parent="Walkable"]
+offset_left = 608
+offset_top = 386
+offset_right = 895
+offset_bottom = 419
+mouse_filter = 2
+border_color = Color(0.9, 0.7, 0.33, 1)
+
+[node name="Waypoints" type="Node2D" parent="."]
+
+[node name="NorthWest" type="Marker2D" parent="Waypoints"]
+position = Vector2(175, 331)
+
+[node name="SouthWest" type="Marker2D" parent="Waypoints"]
+position = Vector2(177, 520)
+
+[node name="NorthEast" type="Marker2D" parent="Waypoints"]
+position = Vector2(500, 333)
+
+[node name="SouthEast" type="Marker2D" parent="Waypoints"]
+position = Vector2(499, 521)
+
+[node name="NearEnd" type="Marker2D" parent="Waypoints"]
+position = Vector2(597, 400)
+
+[node name="FarEnd" type="Marker2D" parent="Waypoints"]
+position = Vector2(904, 400)
+
+[node name="InteractionPoints" type="Node2D" parent="."]
+
+[node name="ferry" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(110, 543)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/ferry"]
+position = Vector2(94, -18)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/ferry"]
+position = Vector2(0, -27)
+texture = ExtResource("ferry")
+scale = Vector2(0.7, 0.7)
+
+[node name="bell" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(300, 307)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/bell"]
+position = Vector2(0, 30)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/bell"]
+position = Vector2(0, -27)
+texture = ExtResource("bell")
+scale = Vector2(0.71, 0.71)
+
+[node name="drum" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(153, 418)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/drum"]
+position = Vector2(23, 4)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/drum"]
+position = Vector2(0, -27)
+texture = ExtResource("drum")
+scale = Vector2(0.72, 0.72)
+
+[node name="shell" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(326, 542)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/shell"]
+position = Vector2(0, -21)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/shell"]
+position = Vector2(0, -27)
+texture = ExtResource("shell")
+scale = Vector2(0.71, 0.71)
+
+[node name="workshop" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(558, 398)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/workshop"]
+position = Vector2(13, 16)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/workshop"]
+position = Vector2(0, -27)
+texture = ExtResource("workshop")
+scale = Vector2(0.8, 0.8)
+
+[node name="concert" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(1061, 381)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/concert"]
+position = Vector2(-14, 72)
+
+[node name="lily" type="Marker2D" parent="InteractionPoints"]
+position = Vector2(1090, 505)
+
+[node name="Approach" type="Marker2D" parent="InteractionPoints/lily"]
+position = Vector2(0, -1)
+
+[node name="Prop" type="Sprite2D" parent="InteractionPoints/lily"]
+position = Vector2(0, -27)
+texture = ExtResource("lily")
+scale = Vector2(0.64, 0.64)
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Leader" type="Marker2D" parent="Actors"]
+position = Vector2(174, 518)
+visible = true
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Leader"]
+color = Color(0.12, 0.19, 0.23, 0.38)
+polygon = PackedVector2Array(-29, 0, -18, -6, 18, -6, 29, 0, 17, 5, -17, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Leader"]
+position = Vector2(0, -32)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("pets")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="Follower" type="Marker2D" parent="Actors"]
+position = Vector2(113, 518)
+visible = false
+
+[node name="Shadow" type="Polygon2D" parent="Actors/Follower"]
+color = Color(0.12, 0.19, 0.23, 0.38)
+polygon = PackedVector2Array(-29, 0, -18, -6, 18, -6, 29, 0, 17, 5, -17, 5)
+
+[node name="Pet" type="Sprite2D" parent="Actors/Follower"]
+position = Vector2(0, -32)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("pets")
+region_enabled = true
+region_rect = Rect2(0, 0, 512, 512)
+
+[node name="GroundInput" type="Control" parent="."]
+offset_top = 87
+offset_right = 1280
+offset_bottom = 646
+mouse_filter = 0
+

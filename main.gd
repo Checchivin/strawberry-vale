@@ -9,6 +9,7 @@ const MapPage = preload("res://ui/map.gd")
 const HomePage = preload("res://ui/home.gd")
 const QuestPage = preload("res://ui/quest.gd")
 const MeadowPage = preload("res://ui/meadow.gd")
+const MarshPage = preload("res://ui/glowreed_marsh.gd")
 const VillagePage = preload("res://ui/village.gd")
 const SAVE_ERROR = "Saving failed. Try again or export a copy from Parent settings."
 const FocusedPractice = preload("res://ui/focused_practice.gd")
@@ -28,6 +29,9 @@ var leaf_earned := false
 var trail_mode := 0
 var skill_page := 0
 var village_highlight := ""
+var marsh_highlight := ""
+var marsh_retry := {}
+var journal_region := "pebblebrook"
 var notice := ""
 var save_pending := false
 var player := AudioStreamPlayer.new()
@@ -47,6 +51,11 @@ func _ready():
 func go(dest: String, focus_name := ""):
 	stop_speech()
 	if is_instance_valid(current):
+		if current.has_method("cancel_input"):
+			current.cancel_input()
+		if route == "marsh":
+			marsh_retry = current.suspend_retry()
+			player.stop()
 		remove_child(current)
 		current.queue_free()
 	route_from = route
@@ -56,6 +65,7 @@ func go(dest: String, focus_name := ""):
 		"adventures": current = AdventuresPage.new()
 		"quest": current = QuestPage.new()
 		"village": current = VillagePage.new()
+		"marsh": current = MarshPage.new()
 		"friends","wardrobe","guide","story": current = PartyPage.new()
 		"parents","skills": current = ParentsPage.new()
 		"focused_practice": current = FocusedPractice.new()
@@ -84,6 +94,14 @@ func _unhandled_key_input(event):
 func open_village(marker: String):
 	village_highlight = marker
 	go("village")
+
+func open_marsh(marker := ""):
+	marsh_highlight = marker
+	go("marsh")
+
+func open_adventures(region: String, focus_name := ""):
+	journal_region = region
+	go("adventures",focus_name)
 
 func open_story(id: int, from: String, opener: String):
 	story_id = id

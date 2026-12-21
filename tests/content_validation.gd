@@ -117,7 +117,7 @@ func deliberate_broken(flags: Dictionary):
 
 func second_quest(flags: Dictionary):
 	var fixture: Dictionary = EXAMPLE.data
-	check(FLOW.validate(fixture,"post_quest_example.json",flags).is_empty(),"second quest passes the same validator")
+	check(FLOW.validate(fixture,"post_quest_example.json",flags,true).is_empty(),"second quest passes the same validator")
 	var state := {"step":fixture.start,"visited":[]}
 	var earned := []
 	check(not FLOW.advance(fixture,state,earned,"touch"),"fixture starts with inspection instead of address selection")
@@ -149,6 +149,9 @@ func review_sheet(flags: Dictionary):
 			"review sheet includes the current clue and key for "+row.id)
 
 func totals(q: Dictionary):
+	if q.get("kind") == "marsh":
+		print(q.id,": ",q.scores.size()," scores, ",q.layouts.size()," layouts, ",q.rewards.size()," memento")
+		return
 	var skills := {}
 	var bands := {}
 	var statuses := {}
@@ -169,7 +172,7 @@ func run():
 	var arguments := OS.get_cmdline_user_args()
 	if not arguments.is_empty():
 		var candidate = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
-		var problems := FLOW.validate(candidate,arguments[0],flags)
+		var problems := FLOW.validate(candidate,arguments[0],flags,candidate == EXAMPLE.data)
 		for error in problems:
 			printerr(error)
 		if problems.is_empty():

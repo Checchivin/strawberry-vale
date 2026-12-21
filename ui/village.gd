@@ -16,7 +16,7 @@ const MOVE_KEYS = {KEY_LEFT:Vector2.LEFT, KEY_A:Vector2.LEFT,
 	KEY_W:Vector2.UP, KEY_DOWN:Vector2.DOWN, KEY_S:Vector2.DOWN}
 const NAMES = {"sign":"Read sign", "moon":"Moon", "sun":"Sun", "jar":"Check jar", "near_seeds":"Seeds",
 	"far_seeds":"Seeds", "cottage":"Cottage", "bridge":"Bridge", "rain_bell":"Rain Bell",
-	"bench":"Workbench", "rain_chime":"Rain Chime", "lily_raft":"Lily Raft"}
+	"bench":"Workbench", "rain_chime":"Rain Chime", "lily_raft":"Lily Raft", "marsh_ferry":"Marsh ferry"}
 
 var v: Dictionary
 var world: Node2D
@@ -102,6 +102,10 @@ func build():
 		var width := 110
 		var top := 64 if id == "bench" else 76
 		var bottom := 40
+		if id == "marsh_ferry":
+			width = 69
+			top = 54
+			bottom = 35
 		if id in mail_locations:
 			var place: String = mail_locations[id]
 			width = 112 if place == "post" else (88 if place == "feather" else 76)
@@ -114,10 +118,10 @@ func build():
 		b.add_theme_stylebox_override("pressed",skin(Color(1,0.97,0.68,0.30),GOLD,19,0))
 		b.tooltip_text = target_name(id)
 		b.name = "Target_" + id
-		var label_width := width if id in mail_locations else 108
+		var label_width := width if id in mail_locations or id == "marsh_ferry" else 108
 		var label_height := 29 if id == "mail_post" else (23 if id in mail_locations else 31)
 		var plate := box(p.x-label_width/2,p.y+5,label_width,label_height,NAVY,PALE,9 if id in mail_locations else 12)
-		var caption := label(target_name(id),p.x-label_width/2,p.y+5,label_width,label_height,13 if id in mail_locations and id != "mail_post" else 18,CREAM)
+		var caption := label("Marsh" if id == "marsh_ferry" else target_name(id),p.x-label_width/2,p.y+5,label_width,label_height,17 if id == "marsh_ferry" else (13 if id in mail_locations and id != "mail_post" else 18),CREAM)
 		targets[id] = [b,plate,caption]
 		if id in mail_locations and not Delivery.home(mail_locations[id]).is_empty():
 			var flag := Sprite2D.new()
@@ -138,7 +142,9 @@ func build():
 	points.rain_bell.add_child(clapper)
 	build_hud()
 	build_mail_hud()
-	if post_mode and not d.post.letter.is_empty():
+	if guide_marker == "marsh_ferry":
+		position_party(guide_marker)
+	elif post_mode and not d.post.letter.is_empty():
 		position_mail_party(d.post.letter.anchor)
 	if Village.start(v, d.reading, d.math):
 		app.save(false)
@@ -345,6 +351,9 @@ func replay():
 func interact(id: String):
 	if is_instance_valid(weather_panel):
 		return
+	if id == "marsh_ferry":
+		app.open_marsh()
+		return
 	if id in mail_locations:
 		use_mail(mail_locations[id])
 		return
@@ -473,11 +482,11 @@ func _input(event):
 				keys.erase(key)
 			get_viewport().set_input_as_handled()
 		elif key == KEY_E and event.pressed and not event.echo:
+			get_viewport().set_input_as_handled()
 			cancel_walk()
 			var id := nearby()
 			if id != "":
 				interact(id)
-			get_viewport().set_input_as_handled()
 
 func walk_on_ground(event: InputEvent, surface: Control):
 	if is_instance_valid(weather_panel):
@@ -510,6 +519,8 @@ func tick(delta: float):
 				var action := queued
 				queued = ""
 				interact(action)
+	if not is_inside_tree():
+		return
 	if old.x != leader.position.x:
 		facing = 1 if leader.position.x > old.x else -1
 	if explorer != null:
@@ -730,7 +741,9 @@ func refresh_mail():
 	refresh()
 
 func position_mail_party(place: String):
-	var id: String = Delivery.location(place).marker
+	position_party(Delivery.location(place).marker)
+
+func position_party(id: String):
 	if not approaches.has(id) or not walkable(approaches[id]):
 		return
 	cancel_input()

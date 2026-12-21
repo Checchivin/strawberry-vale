@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Moonbridge = preload("res://core/moonbridge.gd")
 const Explorer = preload("res://core/explorer.gd")
 const Delivery = preload("res://core/delivery.gd")
 const RainBell = preload("res://core/rain_bell.gd")
@@ -29,7 +30,7 @@ func _ints(a: Array) -> Array:
 
 # Whitelist recognized values. Never interpret user save fields as scripts or resources.
 func decode(x) -> Dictionary:
-	if not x is Dictionary or not _num(x.get("version"),1,7):
+	if not x is Dictionary or not _num(x.get("version"),1,8):
 		return {}
 	if not _list(x.get("wins"),5) or not _list(x.get("garden"),5,-1,9):
 		return {}
@@ -92,6 +93,10 @@ func decode(x) -> Dictionary:
 	if x.version >= 7:
 		d.post = Delivery.decode(x.get("post"))
 		if d.post.is_empty():
+			return {}
+	if x.version >= 8:
+		d.marsh = Moonbridge.decode(x.get("marsh"))
+		if d.marsh.is_empty():
 			return {}
 	var r = x.get("run")
 	if (x.version == 1 and r == null) or (x.version >= 2 and r is Dictionary and r.is_empty()):
