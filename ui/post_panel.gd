@@ -100,7 +100,9 @@ func reading():
 		var h := POST.home(id)
 		var excluded: bool = id in letter.misses
 		var x := 202+i*333
-		control("",x,589,316,108,choose_home.bind(id),TEAL,24,"Address_"+id).disabled = excluded
+		var choice := control("",x,589,316,108,choose_home.bind(id),TEAL,24,"Address_"+id)
+		choice.disabled = excluded
+		choice.accessibility_name = h.label
 		picture(h.location,x+16,604,86,77).modulate.a = 0.53 if excluded else 1.0
 		var text: String = h.label
 		if letter.reading.aid or letter.read_hint:
@@ -117,7 +119,7 @@ func routes():
 	for i in 2:
 		var r: Dictionary = POST.CONTENT.data.routes[i]
 		var x := 201+i*505
-		control("",x,587,478,144,action.bind(POST.choose_route.bind(r.id),"close",""),TEAL,24,"Route_"+r.id)
+		control("",x,587,478,144,action.bind(POST.choose_route.bind(r.id),"close",""),TEAL,24,"Route_"+r.id).accessibility_name = r.label
 		pic(LIGHT if r.arrival == "walk" else BLOOM,x+15,618,90,83)
 		label(r.label,x+112,597,347,48,27,CREAM,false,HORIZONTAL_ALIGNMENT_LEFT)
 		label(r.description,x+112,646,347,73,21,CREAM,true,HORIZONTAL_ALIGNMENT_LEFT)

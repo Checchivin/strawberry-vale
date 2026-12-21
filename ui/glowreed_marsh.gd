@@ -44,6 +44,7 @@ var noticed_reeds := false
 var opened_lily := false
 var updated_span := false
 var cue: Label
+var walk_help: Label
 var hud: Control
 var panel: Control
 var view := ""
@@ -105,7 +106,7 @@ func build():
 	box(0,-6,1280,94,NAVY,NAVY,0)
 	btn("Map",22,19,116,51,leave_map,NAVY,23).name = "MarshMap"
 	label("Glowreed Marsh",159,9,470,62,39,CREAM,false,HORIZONTAL_ALIGNMENT_LEFT)
-	label("Arrows / WASD to walk  ·  E to use",750,11,501,28,20,CREAM,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	walk_help = label("",750,11,501,28,20,CREAM,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	cue = label("",745,43,506,30,20,PALE,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	app.player.stop()
 	refresh_world()
@@ -125,6 +126,7 @@ func make_target(place: Dictionary):
 	var button := btn("",pos.x-width/2,pos.y-60,width,91,walk_to.bind(id))
 	button.name = "Target_"+id
 	button.tooltip_text = place.label
+	button.accessibility_name = place.label
 	button.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 	button.add_theme_stylebox_override("hover",skin(Color(1,0.92,0.68,0.16),PALE,14,0))
 	button.add_theme_stylebox_override("pressed",skin(Color(1,0.92,0.68,0.24),GOLD,14,0))
@@ -253,7 +255,24 @@ func dismiss() -> bool:
 	leave_map()
 	return true
 
+func controller_scope() -> Node:
+	return panel if view != "" and pending.is_empty() else self
+
+func controller_walking() -> bool:
+	return not (view != "" and pending.is_empty()) and pending.is_empty()
+
+func controller_interact():
+	if controller_walking():
+		stop_controller_path()
+		var id := nearby()
+		if id != "":
+			interact(id)
+
+func stop_controller_path():
+	stop_walk()
+
 func cancel_input():
+	app.navigation.reset_context()
 	keys.clear()
 	stop_walk()
 
@@ -313,6 +332,8 @@ func _input(event):
 	if key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and event.is_echo():
 		get_viewport().set_input_as_handled()
 	elif key == KEY_E:
+		if event.pressed and not event.echo:
+			app.navigation.use_keyboard()
 		get_viewport().set_input_as_handled()
 		if not event.pressed:
 			e_down = false
@@ -330,6 +351,7 @@ func _input(event):
 		if not event.pressed:
 			keys.erase(key)
 		elif not event.echo and pending.is_empty():
+			app.navigation.use_keyboard()
 			keys[key] = KEYS[key]
 			stop_walk()
 
@@ -339,7 +361,7 @@ func tick(delta: float):
 	var before := leader.position
 	var action := ""
 	if view.is_empty() and pending.is_empty():
-		var axis := Vector2.ZERO
+		var axis: Vector2 = app.navigation.vector()
 		for vector in keys.values():
 			axis += vector
 		var speed := SPEED*minf(delta,0.045)
@@ -371,7 +393,8 @@ func tick(delta: float):
 	if before != leader.position and view.is_empty() and pending.is_empty():
 		update_landmark()
 	var id := nearby()
-	cue.text = "Tap a path or a sign" if id == "" else "E  ·  "+targets[id][2].text
+	walk_help.text = app.walking_prompt()
+	cue.text = "" if id == "" else app.landmark_prompt(targets[id][2].text)
 
 func update_follower(delta: float):
 	var before := follower.position
@@ -569,6 +592,7 @@ func draw_build(r: Dictionary):
 		var b := btn("",piece_base,620,width,68,add_piece.bind(i),NAVY,20)
 		b.name = "Plank%d" % i
 		b.tooltip_text = "Plank of %d spaces" % spec.stock[i]
+		b.accessibility_name = b.tooltip_text
 		var used: bool = i in r.pieces
 		b.disabled = used
 		span_piece(piece_base+(width-spec.stock[i]*stock_width)/2,632,stock_width,int(spec.stock[i]),40,

@@ -213,6 +213,7 @@ func outfit_choice(layer: String, id: String, x: int, y: int):
 	b.name = layer + "_" + id
 	b.disabled = layer == "accessory" and not Explorer.unlocked(id,d)
 	b.tooltip_text = Explorer.OPTIONS[layer][id]
+	b.accessibility_name = b.tooltip_text
 	if b.disabled:
 		icon("lock",x+10,y+16,34).modulate = Color("#46576a")
 	elif layer == "hair":

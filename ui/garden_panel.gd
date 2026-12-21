@@ -64,6 +64,12 @@ func draw(focus := ""):
 		action("Retry save",837,738,194,37,retry,"GardenRetry",GOLD,20)
 		focus = "GardenRetry"
 	var control: Button = get_node_or_null(focus) if focus != "" else null
+	if (control == null or control.disabled) and math:
+		for id in ["CheckShare","AddPip","AddLeaf"]:
+			var fallback: Button = get_node(id)
+			if not fallback.disabled:
+				control = fallback
+				break
 	if control == null or control.disabled:
 		control = get_node("GardenClose")
 	control.grab_focus()
@@ -106,7 +112,7 @@ func draw_gift():
 		var id := bed*2+i
 		var x := 43+i*294
 		var active := draft == id
-		action("",x,654,278,99,preview.bind(id),"GiftChoice%d" % i,GOLD if active else TEAL)
+		action("",x,654,278,99,preview.bind(id),"GiftChoice%d" % i,GOLD if active else TEAL).accessibility_name = model.GIFTS[id]
 		pic(load("res://assets/gifts/gift%d.svg" % id),x+12,661,82,83)
 		var title: String = model.GIFTS[id]
 		if d.garden[bed] == id:
@@ -152,7 +158,7 @@ func draw_clues(a: Dictionary):
 		var id: String = a.clue.options[i]
 		var choice := Picnic.row("choices",id)
 		var x := 43+i*282
-		action("",x,691,266,73,choose.bind(id),"Cloth_"+id,TEAL)
+		action("",x,691,266,73,choose.bind(id),"Cloth_"+id,TEAL).accessibility_name = choice.label+" cloth"
 		pic(garden.fabric(id),x+8,699,126,54)
 		var display: String = choice.label
 		if a.read_hint or a.clue.aid:
@@ -181,18 +187,21 @@ func draw_share(a: Dictionary):
 	for plate in 2:
 		var x := 871+plate*114
 		var title := "Pip · %d" % counts[0] if plate == 0 else "Leaf · %d" % counts[1]
-		label(title,x-18,558,127,32,18,PINE)
+		label(title,x-18,558,127,32,18,PINE).name = "ShareCount%d" % plate
 		for i in mini(counts[plate],20):
 			var px: int = x+(i%5)*(radius+1)
 			var py: int = 589+floori(i/5.0)*12
 			var fill := Color("#cee4ba") if sharing and i < mini(counts[0],counts[1]) else Color("#efe1c4")
 			if i < task.fixed[plate]:
 				fill = Color("#9dcbb9")
-			box(px-1,py-1,radius+1,15,fill,Color("#7f956b"),4)
+			var fixed: bool = i < task.fixed[plate]
+			box(px-1,py-1,radius+1,15,fill,Color("#7f956b"),2 if fixed else 6)
 			icon("berry",px,py,radius-1)
+			if fixed:
+				label("×",px+3,py+2,11,12,9,NAVY)
 	var line := note
 	if line == "":
-		line = task.hint if a.math_hint else ("Match berries in pairs across the two plates." if sharing or a.layout.aid else ("Use every berry." if a.layout.band > 0 else "Some berries stay in the tray."))
+		line = Picnic.guidance(a)
 	label(line,43,643,1181,34,20,PINE,false,HORIZONTAL_ALIGNMENT_LEFT)
 	var add_pip := action("Add to Pip",43,681,152,42,move.bind(-1,0),"AddPip")
 	var add_leaf := action("Add to leaf",207,681,152,42,move.bind(-1,1),"AddLeaf")
@@ -200,6 +209,7 @@ func draw_share(a: Dictionary):
 		var plate := action("",693+i*123,450,108,77,move.bind(-1,i),"TapPlate%d" % i)
 		plate.focus_mode = Control.FOCUS_NONE
 		plate.tooltip_text = "Add a berry to "+("Pip’s plate" if i == 0 else "the leaf plate")
+		plate.accessibility_name = plate.tooltip_text
 		plate.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		plate.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
 		plate.add_theme_stylebox_override("hover",skin(Color(1,0.9,0.68,0.18),PALE,14,0))
@@ -238,7 +248,7 @@ func draw_party():
 	describe("Walk with your party and see your friend’s reaction at the blanket.")
 	for i in model.rescued()+1:
 		var x: int = 43+179*i
-		action("",x,706,164,56,choose_party.bind(i),"GardenPet%d" % i,GOLD if i == d.hero else TEAL)
+		action("",x,706,164,56,choose_party.bind(i),"GardenPet%d" % i,GOLD if i == d.hero else TEAL).accessibility_name = "Choose "+model.FRIENDS[i]
 		pet(i,x+8,709,48)
 		label(model.FRIENDS[i],x+58,708,100,52,21,INK if i == d.hero else CREAM)
 

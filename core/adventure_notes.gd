@@ -61,7 +61,7 @@ static func map_cue(d: Dictionary) -> String:
 	if RAIN.pairs(d.rain) > 0:
 		return "Keepsake ready"
 	if d.rain.encounter.get("stage","calm") != "calm":
-		return "Rain Bell paused"
+		return "Storm paused"
 	return "Post is open"
 
 
@@ -102,3 +102,54 @@ static func marsh_cue(d: Dictionary) -> String:
 		"build": return "Finish bridge"
 		"island": return "Meet the frogs"
 	return "Hear the frogs"
+
+const Catalogue = preload("res://core/catalogue.gd")
+const PICNIC = preload("res://core/picnic.gd")
+const FRIENDS = ["Pip","Clover","Ripple","Button","Luna","Sunny"]
+
+static func bookmark(id: String,title: String,detail: String,action: String,destination: String,target := "") -> Dictionary:
+	return {"id":id,"title":title,"detail":detail,"action":action,"destination":destination,"target":target}
+
+# Stable order follows the map and journal. This projection never opens or changes a round.
+static func paused(d: Dictionary) -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	var r: Dictionary = d.run
+	if not r.is_empty():
+		var detail: String = "%d of 4 lights found." % r.step
+		if r.step == 4:
+			var left: int = 3-r.caught.size()
+			detail = "%d %s left in the meadow." % [left,"star" if left == 1 else "stars"]
+		list.append(bookmark("rescue","Rescue "+FRIENDS[r.id],detail,"Resume rescue","rescue"))
+	var practice: Dictionary = d.learning.practice
+	if practice.has("task"):
+		var skill: String = Catalogue.SKILLS[practice.skill][0]
+		list.append(bookmark("practice","Practice with Pip","%s · Activity %d of 3" % [skill,practice.step+1],"Resume practice","practice"))
+	var village := entries(d)
+	if d.village.stage not in ["sign","lit"] or (d.village.stage == "sign" and d.village.turn > 0):
+		list.append(from_region(village[0],"village"))
+	if d.rain.encounter.get("stage","new") in ["find","spell","drops"]:
+		list.append(from_region(village[1],"village"))
+	if d.post.letter.get("step","offer") not in ["offer","home"]:
+		list.append(from_region(village[3],"village"))
+	var m: Dictionary = d.marsh
+	if MARSH.stage(m) in ["score","build","island"] or m.practice.get("step","island") != "island":
+		var entry := from_region(marsh_entry(d),"marsh")
+		if m.practice.get("step","island") != "island":
+			entry.title = "Miniature Moonbridge"
+			entry.detail = "Your reed score is paused." if m.practice.step == "score" else "Your miniature planks are waiting."
+		list.append(entry)
+	if not d.picnic.active.is_empty():
+		var action := {"cloth":"Read place card","share":"Finish the table","scene":"Choose the scene"}
+		list.append(bookmark("picnic","Starlight Picnic",action[d.picnic.active.step]+" at the blanket.",
+			"Continue picnic","garden",PICNIC.landmark(d.picnic)))
+	return list
+
+static func from_region(row: Array, destination: String) -> Dictionary:
+	return bookmark(row[4],row[0],row[1],row[2],destination,row[3])
+
+static func suggestions() -> Array[Dictionary]:
+	return [
+		bookmark("rescue","Rescues","Meet friends along the painted path.","Find a rescue","map","PlayEntry"),
+		bookmark("picnic","My garden","Visit the garden and Pip’s blanket.","Visit garden","garden"),
+		bookmark("lantern","Pebblebrook","Visit the lantern, workbench and village post.","Visit Pebblebrook","village")
+	]

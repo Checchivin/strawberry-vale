@@ -117,6 +117,25 @@ static func feedback(a: Dictionary) -> String:
 		return "Add %d more from the tray. Check each plate as you go." % (target-total)
 	return "Return %d to the tray. Check what each plate needs." % (total-target)
 
+static func landmark(p: Dictionary) -> String:
+	return "basket" if p.active.is_empty() and p.done.is_empty() else "blanket"
+
+static func guidance(a: Dictionary) -> String:
+	var task := spec(a)
+	if a.math_hint:
+		return task.hint
+	match a.layout.band:
+		0:
+			if a.layout.aid:
+				return "Count %d for Pip and %d for the leaf. Leave %d in the tray." % [
+					task.target[0],task.target[1],task.total-task.target[0]-task.target[1]]
+			return "Some berries stay in the tray."
+		1:
+			return "Match one berry on Pip’s plate with one on the leaf plate."
+	if a.layout.aid:
+		return "Start at Pip’s fixed %d. Count on to %d as you add to the leaf plate." % [task.fixed[0],task.total]
+	return "Leave Pip’s marked berries in place. Use every berry in the tray."
+
 static func cue(p: Dictionary) -> String:
 	match p.active.get("step",""):
 		"cloth": return "Picnic clue"

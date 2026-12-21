@@ -1,4 +1,4 @@
-# Starberry Vale 0.8.0
+# Starberry Vale 0.9.0
 
 A family learning adventure in Godot 4. Pip and five friends explore a valley where numbers and words bring back the stars. This is the editable Godot project. The original browser game remains a separate edition. There are no accounts, purchases, ads, analytics or external dependencies in the game.
 
@@ -10,13 +10,52 @@ A family learning adventure in Godot 4. Pip and five friends explore a valley wh
 4. Click **Run Project** in the upper right or press F5 (Fn + F5 on some Mac keyboards). The map opens directly. The map and standard screens are built at runtime. Open `ui/pebblebrook.tscn` to edit the village, `ui/glowreed_marsh.tscn` to edit the marsh, `ui/garden.tscn` to edit the garden, or `ui/explorer_actor.tscn` to inspect the explorer’s layers and pivots.
 5. Click **Village** and follow the little storm to the Rain Bell, **Play** to rescue Clover, **Glowreed Marsh** to visit Nori, or **Trails** for a quick movement game.
 
-This archive contains the project source. You can run it directly from the editor. A standalone Mac application would be a separate export.
+Run the project directly from the editor, or use the private Mac build procedure below.
+
+## Pick up where you left off
+
+The map opens with **Play**, **Resume** or **Replay** selected for the current rescue. **My Adventures → Continue** lists paused work in map order, three entries per page. Use **Listen** to hear the current page. The village and marsh tabs still show keepsakes, stamps and the next visit. **Garden** also shows **Finish picnic** when the table is halfway set. These shortcuts only open the saved activity.
+
+**Practice with Pip** resumes a paused round when the focus matches or is Off. If a different focus is eligible, keep the current skill or explicitly start the new one. Earlier results stay in the report. A newly ineligible focus still lets you finish the saved round. A failed replacement offers Retry and Cancel.
+
+| Where | Controller | Keyboard and pointer |
+| --- | --- | --- |
+| Map, journal and panels | D-pad or left stick to choose. Bottom face button to confirm. Right face button to go back. | Arrows or Tab, then Enter or Space. Escape goes back. Click or tap an action. |
+| Garden, Pebblebrook, marsh | Left stick to walk. Confirm uses the nearby sign. D-pad switches to choosing a sign, then Confirm walks up to it. | Arrows or WASD to walk, E to use, or tap a sign to approach it. |
+| Meadow and trails | Left stick to steer, or D-pad and Confirm to approach a star or trail marker. | Arrows or WASD to steer, or tap a star or trail marker. |
+| Rescue questions | Move to a choice, star, Hint or Listen with the D-pad, then Confirm. | Tab and Enter, tap a choice, or use 1, 2 or 3 for an answer. |
+
+Switch input methods as you play. A controller press submits once, and a held stick stops carrying movement into a new screen. The Mac’s native file picker for importing or exporting a save uses the system’s usual keyboard or pointer controls.
+
+## Build a private Mac copy
+
+Install the matching macOS export template for the installed Godot 4.7 editor. The preset builds a universal archive with local signing. It includes the art, bundled Nunito license, content and scenes. The output stays on your Mac.
+
+```sh
+output=$(mktemp -d /private/tmp/starberry-playtest.XXXXXX)
+sh tools/build-macos.sh "$output"
+```
+
+Set `GODOT_BIN` to a different Godot executable or `STARBERRY_TEMPLATES` to the directory containing its matching `version.txt` and `macos.zip`. The script uses a disposable project copy, isolated editor home and an output folder outside the checkout. Diagnostic logs are beside **Starberry Vale.zip**.
+
+Run the family test with a new local profile. The following commands unpack an archive built above into a temporary folder, install a synthetic save there and launch the bundle with that folder as its home. Run them from the source project root. The family’s existing slot stays outside this test.
+
+```sh
+playtest=$(mktemp -d /private/tmp/starberry-family.XXXXXX)
+profile="$playtest/home/Library/Application Support/Godot/app_userdata/Starberry Vale"
+mkdir -p "$profile" "$playtest/xdg"
+ditto -x -k "$output/Starberry Vale.zip" "$playtest"
+cp tests/fixtures/family-pickup-v9.json "$profile/vale-v2.json"
+env HOME="$playtest/home" XDG_DATA_HOME="$playtest/xdg"   "$playtest/Starberry Vale.app/Contents/MacOS/Starberry Vale"
+```
+
+Quit the game and repeat only the launch command to check that the test save resumes. In the isolated game, use **Parent settings → Export save** for a copy, then import that copy using the confirmation screen. Physical controller mapping and second-device play are separate family checks.
 
 ## Bring over browser progress
 
 Open the original game in the same browser and file location where you played. Select the gear and **Save a copy**. In Godot, run the project, click the gear, choose **Import save**, select that JSON and review the star total before confirming. Import replaces the active Godot profile. Use **Export save** first if you want to keep an existing Godot profile too.
 
-Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.8.0 writes schema v9 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v8 start with an unset picnic. Godot v8 imports keep the Moonbridge, concert and miniature practice. Browser v1 through Godot v7 start with an untouched marsh. Godot v7 imports keep the entire Firefly Post adventure. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
+Browser progress transfers in one direction. The importer retains friends, leader, stars, garden choices, skill counts, difficulty, completed questions and meadow pickups. A browser transfer generates a fresh unfinished question using the legacy deck. Godot saves preserve the exact pending question, answer order, disabled choices and visible help. Version 0.9.0 writes schema v9 to the existing `user://vale-v2.json` slot. Browser v1 through Godot v8 start with an unset picnic. Godot v8 imports keep the Moonbridge, concert and miniature practice. Browser v1 through Godot v7 start with an untouched marsh. Godot v7 imports keep the entire Firefly Post adventure. Browser v1 through Godot v6 start with a letter waiting at the Village Post. Imported Godot v6 profiles carry forward the Rain Bell, crafted keepsakes and banked pairs. Browser v1 through Godot v5 start with an untouched rain bell. Godot v5 also carries forward the exact rescue, Pip practice, learning history, wardrobe and village sessions. Godot v2–v4 pending questions use their original rolls and deck indices. Older saves combined Hint with misses, so the upgrade keeps visible help and restores the Hint flag only when the old help flag had no recorded miss. Historical skill totals transfer without adding to the recent history. Browser v1, Godot v2 and Godot v3 profiles start in animal mode with their existing friend and the base outfit. Godot v2 and later also carry forward reduced motion and trails. Godot v3 and later preserve the active village tasks, jar contents, assistance, totals and lantern site. Earlier profiles get credit for already rescuing Clover or hanging the village lantern.
 
 The companion ID, play mode and outfit are saved separately. The Leaf Badge and Lantern Pin unlock directly from rescue and village progress. Validated temporary files and backups protect the last working profile. If an outfit write fails, **Retry** keeps the draft available and **Cancel** discards it. If a progress or village write fails, use **Retry save**. A browser never receives updates from Godot.
 
@@ -34,7 +73,7 @@ The companion ID, play mode and outfit are saved separately. The Leaf Badge and 
 - The first two completed storms each earn a smooth reed and a sky bead. At the **Workbench**, place one reed and one bead, preview a keepsake, then choose **Build**. The Rain Chime hangs by the cottage. The Lily Raft sails on the restored pool. You can bank both pairs and build in either order. Replays keep the filled pool and built keepsakes. Tap a keepsake or walk to it and press **E**.
 - **Village** or Escape closes the foreground panel and returns control to town. **Map** returns directly to the map. Tab and Enter operate panel controls. The bell, bench, pond and lantern can be visited independently.
 
-- On the map, **My Adventures** has tabs for Pebblebrook and Glowreed Marsh. Each action highlights a landmark in that region. The Pebblebrook tab shows the lantern, Rain Bell, workbench and mail. A bench entry can be ready while another storm is underway.
+- On the map, **My Adventures** has Continue, Pebblebrook and Glowreed Marsh tabs. Each action highlights a landmark in that region. The Pebblebrook tab shows the lantern, Rain Bell, workbench and mail. A bench entry can be ready while another storm is underway.
 - Meet **Flick** at the **Village Post**. Pick up a letter, read the address and choose **Stepping Lights** or **Resting Bloom**. Walk past both light stones to wake them, or visit the bloom and wake the fireflies with your companion. Light the path and find the correct mailbox. Each mailbox keeps its raised flag after the first delivery. Visit it again to read the reply, or open **Stamp book** at the post.
 - The village **Mail** button shows the letter’s next action, optional Listen and any available Hint. **Village tasks** brings back the lantern instructions. Escape or **Village** closes the mail panel. **Map** leaves the letter ready to continue later.
 
@@ -140,9 +179,13 @@ rsync -a --exclude .git --exclude .godot ./ "$isolated/project/"
   set -e
   godot --headless --import
   godot --headless --quit-after 3
-  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls moonbridge marsh_controls garden garden_controls
+  for suite in smoke controls village village_controls explorer explorer_controls learning learning_controls encounter encounter_controls content_validation delivery delivery_controls moonbridge marsh_controls garden garden_controls resume resume_controls controller_controls
   do
     godot --headless --script "tests/${suite}.gd"
+  done
+  for quest in firefly_post moonbridge starlight_picnic
+  do
+    godot --headless --script tests/content_validation.gd -- "res://content/${quest}.json"
   done
 )
 ```
@@ -156,6 +199,22 @@ Run the quest checker with `godot --headless --script tests/content_validation.g
 In an isolated project, run `godot --script tests/marsh_controls.gd -- /absolute/path/to/existing/output-folder` for the marsh journeys and both window sizes. Validate the production definition with `godot --headless --script tests/content_validation.gd -- res://content/moonbridge.json`.
 
 Run `godot --headless --script tests/content_validation.gd -- res://content/starlight_picnic.json` to validate picnic content. In an isolated copy, run `godot --script tests/garden_controls.gd -- /absolute/path/to/existing/output-folder` for the graphical garden journeys. The Moonbridge suites cover all 81 changes after the first miniature and a Parent settings → workshop trip.
+
+## Five-minute Pick Up and Play family card
+
+Use the synthetic profile above, with Clover’s rescue and a picnic paused. Hand over the controls once the map opens.
+
+1. Ask the child to find the picnic and move one berry.
+2. Ask them to find Clover’s rescue and show what stayed the same.
+3. Quit and relaunch the same test profile. Let the child find both tasks again.
+
+Where they hesitated ______________________________________
+
+What they tried ___________________________________________
+
+Whether an adult needed to point ___________________________
+
+Keep notes on your device. The earlier Pebblebrook storm and keepsake pass is the only confirmed family result.
 
 ## Five-minute garden family card
 
@@ -195,6 +254,8 @@ Finding the concert after restarting ____________________
 
 **Delivery observation** ____________________
 
+Run `godot --resolution 1280x800 --script tests/resume_controls.gd -- /absolute/path/to/screens` in the isolated project for screenshots. Repeat with `960x600` and with `tests/controller_controls.gd`. The controller suite sends synthetic events through the game window.
+
 ## Open-source use
 
-Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. The weather, materials and keepsake SVGs in `assets/rain/` were drawn for this milestone. The bell and chime sounds are original synthesized note sequences in `main.gd`. Flick, the envelope, the three mailbox and stamp illustrations, and the route props were drawn for this milestone in `assets/post/`. The layered marsh scenery, ferry emblem, instruments, Nori, frogs and Moonbridge memento are original SVGs in `assets/marsh/`. The three concert patterns use the project’s local sound synthesizer. The garden uses the original `assets/garden.webp` painting. The editable path, beds, fabrics, basket, music box, foreground flowers and night overlay in `assets/garden/` were drawn for 0.8.0. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.
+Code, documentation, authored questions and original SVGs are under the MIT license in LICENSE. The three illustrated WebP assets were generated for Starberry Vale using OpenAI image generation and may be reused under the same terms to the extent rights apply. Nunito Bold is bundled with its SIL Open Font License in assets/OFL.txt. The weather, materials and keepsake SVGs in `assets/rain/` were drawn for this milestone. The bell and chime sounds are original synthesized note sequences in `main.gd`. Flick, the envelope, the three mailbox and stamp illustrations, and the route props were drawn for this milestone in `assets/post/`. The layered marsh scenery, ferry emblem, instruments, Nori, frogs and Moonbridge memento are original SVGs in `assets/marsh/`. The three concert patterns use the project’s local sound synthesizer. The garden uses the original `assets/garden.webp` painting. The editable path, beds, fabrics, basket, music box, foreground flowers and night overlay in `assets/garden/` were drawn for 0.8.0. The bookmark illustration in `assets/bookmark.svg` was drawn for the 0.9 journal. Preserve these notices. Keep personal save files and the generated .godot folder out of source control. The included test save is synthetic.

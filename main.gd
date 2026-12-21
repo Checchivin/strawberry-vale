@@ -1,5 +1,7 @@
 extends Control
 
+const Navigation = preload("res://ui/navigation.gd")
+const NOTES = preload("res://core/adventure_notes.gd")
 const Adventure = preload("res://core/adventure.gd")
 const Store = preload("res://core/save_store.gd")
 const Explorer = preload("res://core/explorer.gd")
@@ -13,6 +15,7 @@ const MeadowPage = preload("res://ui/meadow.gd")
 const MarshPage = preload("res://ui/glowreed_marsh.gd")
 const VillagePage = preload("res://ui/village.gd")
 const SAVE_ERROR = "Saving failed. Try again or export a copy from Parent settings."
+const PracticeOffer = preload("res://ui/practice_offer.gd")
 const FocusedPractice = preload("res://ui/focused_practice.gd")
 const ParentsPage = preload("res://ui/parents.gd")
 var model := Adventure.new()
@@ -35,7 +38,14 @@ var skill_page := 0
 var village_highlight := ""
 var marsh_highlight := ""
 var marsh_retry := {}
-var journal_region := "pebblebrook"
+var journal_region := ""
+var journal_page := 0
+var navigation := Navigation.new()
+var map_opener := "PlayEntry"
+var practice_source := "trails"
+var practice_opener := "PipPractice"
+var practice_skill := ""
+var practice_draft := {}
 var notice := ""
 var save_pending := false
 var player := AudioStreamPlayer.new()
@@ -43,6 +53,9 @@ var melodies := []
 @onready var speech_available := DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH)
 
 func _ready():
+	navigation.attach(self)
+	get_window().focus_exited.connect(release_controls)
+	Input.joy_connection_changed.connect(joy_connection)
 	model.data = store.restore()
 	add_child(player)
 	for notes in [[523,659],[659,784,988],[392,330],[523,659,784,1046,1318],[392,587,784,698],[880,1175,988,1319]]:
@@ -52,7 +65,17 @@ func _ready():
 		notice = store.warning
 		go("parents")
 
+func release_controls():
+	navigation.held.clear()
+	navigation.reset_context()
+	if is_instance_valid(current):
+		current.cancel_input()
+
+func joy_connection(device: int, connected: bool):
+	navigation.disconnected(device,connected)
+
 func go(dest: String, focus_name := ""):
+	navigation.reset_context()
 	stop_speech()
 	if is_instance_valid(current):
 		if current.has_method("cancel_input"):
@@ -76,6 +99,7 @@ func go(dest: String, focus_name := ""):
 		"friends","wardrobe","guide","story": current = PartyPage.new()
 		"parents","skills": current = ParentsPage.new()
 		"focused_practice": current = FocusedPractice.new()
+		"practice_offer": current = PracticeOffer.new()
 		"meadow","practice":
 			if dest == "meadow":
 				last_rescue = model.data.run.id
@@ -87,16 +111,89 @@ func go(dest: String, focus_name := ""):
 	current.build()
 	if save_pending and route != "village":
 		show_save_error()
+	if dest == "map" and focus_name == "":
+		focus_name = map_opener
 	if not focus_name.is_empty():
 		var control: Control = current.get_node_or_null(focus_name)
-		if control != null:
+		if navigation.usable(control,current):
 			control.grab_focus()
+	navigation.ensure_focus()
+
+func _input(event):
+	if not is_instance_valid(current):
+		return
+	if event is InputEventKey and event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE]:
+		get_viewport().set_input_as_handled()
+		return
+	navigation.event(event)
+
+func _process(delta: float):
+	if is_instance_valid(current):
+		navigation.tick(delta)
 
 func _unhandled_key_input(event):
 	if event.is_action_pressed("ui_cancel") and route != "map":
-		if not current.dismiss():
-			go("map", "FriendsEntry" if route == "friends" else "")
 		get_viewport().set_input_as_handled()
+		back_action()
+
+func back_action():
+	if route != "map" and not current.dismiss():
+		go("map")
+
+func input_prompt(controller: String, keyboard: String, pointer: String) -> String:
+	match navigation.method:
+		"controller": return controller
+		"pointer": return pointer
+	return keyboard
+
+func walking_prompt() -> String:
+	return input_prompt("Stick to walk · D-pad for signs","Arrows / WASD to walk · E to use","Tap a path or a sign")
+
+func landmark_prompt(name: String) -> String:
+	var joy := "Confirm to approach · Back to leave" if navigation.selecting else "Confirm nearby · "+name
+	return input_prompt(joy,"E · "+name,"Tap "+name)
+
+func request_practice(opener: String) -> bool:
+	practice_source = route
+	practice_opener = opener
+	practice_skill = model.data.learning.focus
+	practice_draft = {}
+	match model.practice_entry(practice_skill):
+		"unavailable": return false
+		"resume": resume_practice()
+		"replace": go("practice_offer")
+		"start":
+			if not commit_practice():
+				go("practice_offer")
+	return true
+
+func resume_practice():
+	if model.data.learning.practice.has("task"):
+		go("focused_practice")
+
+func commit_practice() -> bool:
+	if practice_draft.is_empty():
+		var draft := Adventure.new()
+		draft.data = model.data.duplicate(true)
+		draft.rng.state = model.rng.state
+		if not draft.start_practice(practice_skill,true):
+			return false
+		practice_draft = {"learning":draft.data.learning,"rng":draft.rng.state}
+	if not save_fields({"learning":practice_draft.learning}):
+		return false
+	model.rng.state = practice_draft.rng
+	practice_draft = {}
+	go("focused_practice")
+	return true
+
+func cancel_practice():
+	practice_draft = {}
+	go(practice_source,practice_opener)
+
+func resume_rescue():
+	var r: Dictionary = model.data.run
+	if not r.is_empty():
+		go("meadow" if r.step == 4 else "quest")
 
 func open_garden(from := "GardenEntry"):
 	garden_return = from
@@ -126,7 +223,13 @@ func open_marsh(marker := ""):
 	marsh_highlight = marker
 	go("marsh")
 
+func open_journal():
+	open_adventures("continue" if journal_region == "" and not NOTES.paused(model.data).is_empty()
+		else ("pebblebrook" if journal_region == "" else journal_region))
+
 func open_adventures(region: String, focus_name := ""):
+	if journal_region != region:
+		journal_page = 0
 	journal_region = region
 	go("adventures",focus_name)
 

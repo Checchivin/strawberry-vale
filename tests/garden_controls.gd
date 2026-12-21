@@ -193,7 +193,7 @@ func fresh_picnic():
 		and root.gui_get_focus_owner() == app.current.targets.basket[0],"Escape restores the basket opener and consumes held movement")
 	await restart()
 	var entry: Button = app.current.get_node("GardenEntry")
-	check("Finish the table" in entry.text and app.current.get_node("PlayEntry").text == "Play","Garden cue keeps rescue Play")
+	check("Finish picnic" in entry.accessibility_name and app.current.get_node("PlayEntry").text == "Play","Garden cue keeps rescue Play")
 	await act("GardenEntry")
 	check(saved() == paused,"reloaded garden retains the exact partial picnic")
 	await visit("blanket")

@@ -52,6 +52,7 @@ func build():
 		while FONT.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > 270:
 			px -= 1
 		var b := btn(word,179+312*i,564,298,90,answer.bind(i),TEAL,px)
+		b.name = "RescueChoice%d" % i
 		b.disabled = i in r.misses
 		choices.append(b)
 	var guidance := "Choose an answer."
@@ -59,6 +60,13 @@ func build():
 		guidance = "Count the objects, then check the choices." if math and q.marks > 0 else "Work through one part at a time."
 	feedback = label(q.hint if r.hinted or r.wrong else guidance,177,673,731,77,24,INK,true)
 	btn("Hint",926,682,176,56,hint,GOLD,23).name = "QuestHint"
+	focus_answer()
+
+func focus_answer():
+	for choice in choices:
+		if not choice.disabled:
+			choice.grab_focus()
+			return
 
 func stars():
 	var width := mini(64,868/int(q.marks))
@@ -68,6 +76,7 @@ func stars():
 		if token.skill == "count":
 			var b := btn("",x+1,y,width-2,width-2,count_star.bind(i),Color("#f9eac2"))
 			b.tooltip_text = "Mark a star"
+			b.accessibility_name = "Mark star %d" % (i+1)
 		var mark := icon("star",x+3,y+3,width-6)
 		counted[i] = mark
 		if i in d.run.marked:
@@ -114,6 +123,7 @@ func answer(i: int):
 	app.save()
 	if result == 0:
 		choices[i].disabled = true
+		focus_answer()
 		feedback.text = "Try again. "+q.hint
 		app.chime(2)
 		return

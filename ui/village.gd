@@ -42,6 +42,7 @@ var next_step: Label
 var detail: Label
 var feedback: Label
 var keyboard: Label
+var walk_help: Label
 var weather_cue: Label
 var listen_button: Button
 var hint_button: Button
@@ -117,6 +118,7 @@ func build():
 		b.add_theme_stylebox_override("hover",skin(Color(1,0.97,0.68,0.16),PALE,19,0))
 		b.add_theme_stylebox_override("pressed",skin(Color(1,0.97,0.68,0.30),GOLD,19,0))
 		b.tooltip_text = target_name(id)
+		b.accessibility_name = b.tooltip_text
 		b.name = "Target_" + id
 		var label_width := width if id in mail_locations or id == "marsh_ferry" else 108
 		var label_height := 29 if id == "mail_post" else (23 if id in mail_locations else 31)
@@ -181,7 +183,7 @@ func build_hud():
 	back().name = "VillageMap"
 	label("Pebblebrook",204,5,520,61,43,CREAM,false,HORIZONTAL_ALIGNMENT_LEFT)
 	weather_cue = label("",209,62,490,30,20,PALE,false,HORIZONTAL_ALIGNMENT_LEFT)
-	label("Arrows / WASD to walk  ·  E to interact",735,15,512,32,22,CREAM,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	walk_help = label("",735,15,512,32,22,CREAM,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	keyboard = label("",682,49,565,33,22,PALE,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	next_step = label("",44,658,712,35,24,TEAL,false,HORIZONTAL_ALIGNMENT_LEFT)
 	detail = label("",44,692,712,53,23,INK,true,HORIZONTAL_ALIGNMENT_LEFT)
@@ -430,7 +432,8 @@ func nearby() -> String:
 
 func update_keyboard():
 	var id := nearby()
-	keyboard.text = "Click or tap to walk" if id == "" else "E   ·   " + target_name(id)
+	walk_help.text = app.walking_prompt()
+	keyboard.text = "" if id == "" else app.landmark_prompt(target_name(id))
 
 func walkable(p: Vector2) -> bool:
 	return WalkGround.walkable(ground,p)
@@ -462,7 +465,24 @@ func cancel_walk():
 	path.clear()
 	queued = ""
 
+func controller_scope() -> Node:
+	return weather_panel if is_instance_valid(weather_panel) else self
+
+func controller_walking() -> bool:
+	return not (is_instance_valid(weather_panel))
+
+func controller_interact():
+	if controller_walking():
+		stop_controller_path()
+		var id := nearby()
+		if id != "":
+			interact(id)
+
+func stop_controller_path():
+	cancel_walk()
+
 func cancel_input():
+	app.navigation.reset_context()
 	keys.clear()
 	cancel_walk()
 
@@ -472,6 +492,8 @@ func _input(event):
 	if event is InputEventKey:
 		var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 		if MOVE_KEYS.has(key):
+			if event.pressed and not event.echo:
+				app.navigation.use_keyboard()
 			if event.pressed and event.is_echo():
 				get_viewport().set_input_as_handled()
 				return
@@ -482,6 +504,7 @@ func _input(event):
 				keys.erase(key)
 			get_viewport().set_input_as_handled()
 		elif key == KEY_E and event.pressed and not event.echo:
+			app.navigation.use_keyboard()
 			get_viewport().set_input_as_handled()
 			cancel_walk()
 			var id := nearby()
@@ -499,7 +522,7 @@ func tick(delta: float):
 	if leader == null or is_instance_valid(weather_panel):
 		return
 	var old := leader.position
-	var axis := Vector2.ZERO
+	var axis: Vector2 = app.navigation.vector()
 	for direction in keys.values():
 		axis += direction
 	var distance := SPEED * minf(delta,0.04)

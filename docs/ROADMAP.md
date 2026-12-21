@@ -68,6 +68,12 @@ Pip’s picnic has 18 place cards and nine layouts. Children choose a cloth and 
 
 The [picnic review sheet](starlight-picnic-review.md) awaits adult review. The family card asks the child to explain the lights, fix an uneven share, show a keepsake and find their table after restarting. The earlier verified family result covers the Pebblebrook storm and keepsake.
 
+## 0.9 • Pick Up and Play
+
+The painted map selects the current rescue when the game opens. My Adventures has a Continue view built directly from the saved rescue, Pip practice, village, mail, Moonbridge and picnic. The child can keep an unfinished Pip round after the parent changes focus. The picnic editor shows the new plate arrangement while preserving the previous table until a replacement saves.
+
+The Mac playtest adds directional focus and controller support through gameplay, plus a reproducible private export. Schema v9 and the local save slot carry forward. The first Mac launch and the family’s independent playtest are separate checks. Physical gamepad and second-device observations belong with the family’s 1.0 decision.
+
 ## 1.0 • family release
 
 Target the Mac used at home first. Validate an exported app on a second device, offline operation, controller and keyboard navigation, text size, speech fallback and save restoration. Test web and tablet exports separately before promising parity. Keep save migration fixtures with every release. Document art sources and licenses before publishing. A future cooperative mode can start with two people sharing one screen. Online play would require its own privacy and safety design.

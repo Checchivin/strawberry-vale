@@ -34,6 +34,8 @@ var opener := ""
 var caption: Label
 var message: Label
 var keyboard: Label
+var arrival: String
+var picnic_action: Button
 var gift_layer: Node2D
 var serving: Node2D
 var reaction_layer: Node2D
@@ -75,7 +77,10 @@ func build():
 	btn("Friends",1081,16,171,49,app.open_friends_from_garden,NAVY,22).name = "GardenFriends"
 	box(22,668,1236,111,TABLE,EDGE,22)
 	caption = label("",48,674,1184,44,27,PINE,false,HORIZONTAL_ALIGNMENT_LEFT)
-	message = label("",48,720,1184,49,21,INK,true,HORIZONTAL_ALIGNMENT_LEFT)
+	message = label("",48,720,807,49,21,INK,true,HORIZONTAL_ALIGNMENT_LEFT)
+	btn("Listen",879,707,123,49,listen_arrival,NAVY,20).name = "GardenListen"
+	picnic_action = btn("",1015,707,216,49,visit_arrival,GOLD,20)
+	picnic_action.name = "GardenPicnic"
 	refresh_display()
 	get_window().focus_exited.connect(cancel_input)
 	if app.route == "gift" and app.garden_gift:
@@ -85,7 +90,7 @@ func build():
 		reset_follower()
 		open_panel("gift","Target_"+bed,app.gift_id)
 	else:
-		targets.basket[0].grab_focus()
+		targets[arrival][0].grab_focus()
 
 func add_layer(parent: Node, title: String) -> Node2D:
 	var layer := Node2D.new()
@@ -171,6 +176,7 @@ func make_targets():
 		var b := btn("",at.x-width/2,at.y-43,width,71,walk_to.bind(id))
 		b.name = "Target_"+id
 		b.tooltip_text = names[id]
+		b.accessibility_name = names[id]
 		b.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("hover",skin(Color(1,0.96,0.75,0.16),PALE,12,0))
 		b.add_theme_stylebox_override("pressed",skin(Color(1,0.9,0.66,0.23),GOLD,12,0))
@@ -225,30 +231,43 @@ func refresh_display():
 	var p: Dictionary = d.picnic
 	var a: Dictionary = p.active
 	var done: Dictionary = p.done
-	var visible_cloth: String = done.get("cloth",a.get("cloth",""))
+	var editing: bool = is_instance_valid(panel) and panel.kind == "picnic" and a.get("step") in ["share","scene"]
+	var show_active: bool = editing or (done.is_empty() and a.get("cloth","") != "")
+	var visible_cloth: String = a.get("cloth","") if show_active else done.get("cloth","")
 	var nighttime: bool = done.get("scene") == "starlight"
 	world.get_node("Night").visible = nighttime
 	world.get_node("Path").modulate = Color("#a4aabd") if nighttime else Color.WHITE
 	world.get_node("Blanket/Cloth").texture = PLAIN if visible_cloth == "" else fabric(visible_cloth)
 	erase_children(serving)
-	if not done.is_empty():
+	if show_active:
+		draw_table(Picnic.plates(a),Picnic.spec(a).fixed,Picnic.tray_count(a))
+	elif not done.is_empty():
 		var layout := Picnic.row("layouts",done.layout.id)
 		draw_table(done.plates,layout.fixed,int(layout.total-done.plates[0]-done.plates[1]))
-	elif a.get("cloth","") != "":
-		draw_table(Picnic.plates(a),Picnic.spec(a).fixed,Picnic.tray_count(a))
-	var highlighted := "basket" if a.is_empty() and done.is_empty() else "blanket"
+	arrival = Picnic.landmark(p)
+	picnic_action.text = "Visit the basket" if arrival == "basket" else ("Continue picnic" if not a.is_empty() else "Visit the blanket")
+	picnic_action.accessibility_name = picnic_action.text
+	picnic_action.disabled = is_instance_valid(panel)
+	get_node("GardenListen").disabled = is_instance_valid(panel)
 	for id in targets:
 		var widgets: Array = targets[id]
 		widgets[0].focus_mode = Control.FOCUS_NONE if is_instance_valid(panel) else Control.FOCUS_ALL
-		widgets[1].add_theme_stylebox_override("panel",skin(GOLD if id == highlighted else NAVY,PALE,9,2))
-		widgets[2].add_theme_color_override("font_color",INK if id == highlighted else CREAM)
+		widgets[1].add_theme_stylebox_override("panel",skin(GOLD if id == arrival else NAVY,PALE,9,2))
+		widgets[2].add_theme_color_override("font_color",INK if id == arrival else CREAM)
 	caption.text = "Pip’s Starlight Picnic"
 	if not a.is_empty():
 		message.text = "Your picnic is waiting. Visit the blanket to continue."
 	elif not done.is_empty():
-		message.text = Picnic.REACTIONS[d.hero]
+		message.text = "Visit the blanket to see your table. "+Picnic.REACTIONS[d.hero]
 	else:
 		message.text = "Pip says, “Will you help me set the table?” Visit the basket to read the invitation."
+
+func visit_arrival():
+	walk_to(arrival)
+
+func listen_arrival():
+	if not app.speak(message.text):
+		caption.text = "No English voice · Read the invitation below"
 
 func fabric(id: String) -> Texture2D:
 	return load(Picnic.row("choices",id).art)
@@ -269,10 +288,14 @@ func draw_table(counts: Array, fixed: Array, spare: int):
 			var bx: int = x-42+21*(index%5)
 			var by: int = 467+floori(index/5.0)*13
 			if index < fixed[i]:
-				box(bx-2,by-1,19,16,Color("#9cc5af"),Color("#507b65"),5).reparent(serving,false)
+				box(bx-2,by-1,19,16,Color("#9cc5af"),Color("#507b65"),2).reparent(serving,false)
 			icon("berry",bx,by,14).reparent(serving,false)
+			if index < fixed[i]:
+				label("×",bx+5,by+2,12,12,9,NAVY).reparent(serving,false)
 		box(x-18,524,36,23,NAVY,PALE,7).reparent(serving,false)
-		label(str(counts[i]),x-18,524,36,23,16,CREAM).reparent(serving,false)
+		var count := label(str(counts[i]),x-18,524,36,23,16,CREAM)
+		count.name = "PlateCount%d" % i
+		count.reparent(serving,false)
 
 func leave_map():
 	if app.route == "gift":
@@ -373,7 +396,24 @@ func visit_gift(i: int):
 	message.text = Home.REACTIONS[gift]
 	app.chime(0)
 
+func controller_scope() -> Node:
+	return panel if is_instance_valid(panel) else self
+
+func controller_walking() -> bool:
+	return not (is_instance_valid(panel))
+
+func controller_interact():
+	if controller_walking():
+		stop_controller_path()
+		var id := nearby()
+		if id != "":
+			interact(id)
+
+func stop_controller_path():
+	stop_walk()
+
 func cancel_input():
+	app.navigation.reset_context()
 	keys.clear()
 	stop_walk()
 
@@ -415,6 +455,8 @@ func _input(event):
 	if key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and event.echo:
 		get_viewport().set_input_as_handled()
 	elif key == KEY_E:
+		if event.pressed and not event.echo:
+			app.navigation.use_keyboard()
 		get_viewport().set_input_as_handled()
 		if not event.pressed:
 			e_down = false
@@ -432,6 +474,7 @@ func _input(event):
 		if not event.pressed:
 			keys.erase(key)
 		elif not event.echo:
+			app.navigation.use_keyboard()
 			keys[key] = MOVE[key]
 			stop_walk()
 
@@ -441,7 +484,7 @@ func tick(delta: float):
 	var before := leader.position
 	var action := ""
 	if not is_instance_valid(panel):
-		var axis := Vector2.ZERO
+		var axis: Vector2 = app.navigation.vector()
 		for direction in keys.values():
 			axis += direction
 		var distance := SPEED*minf(0.045,delta)
@@ -468,7 +511,7 @@ func tick(delta: float):
 	if action != "":
 		interact(action)
 	var id := nearby()
-	keyboard.text = "Arrows / WASD to walk  ·  Tap a sign" if id == "" else "E  ·  "+site_names[id]
+	keyboard.text = app.walking_prompt() if id == "" else app.landmark_prompt(site_names[id])
 
 func follow_party(delta: float):
 	var before := follower.position

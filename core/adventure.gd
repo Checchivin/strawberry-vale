@@ -82,15 +82,22 @@ func question(practicing := false) -> Dictionary:
 		return {}
 	return lessons.from_recipe(r.task)
 
-func start_practice(id := "") -> bool:
-	if id.is_empty():
-		var saved_focus: String = data.learning.focus
-		if not saved_focus.is_empty() and not Learning.eligible(data,saved_focus):
-			return false
-		id = saved_focus
+func practice_entry(id: String) -> String:
 	var r: Dictionary = data.learning.practice
-	if not r.is_empty() and r.has("task") and (id.is_empty() or r.skill == id):
-		return true
+	var eligible := id.is_empty() or Learning.eligible(data,id)
+	if r.has("task"):
+		return "replace" if eligible and id != "" and r.skill != id else "resume"
+	return "start" if eligible else "unavailable"
+
+func start_practice(id := "", replace := false) -> bool:
+	if id.is_empty():
+		id = data.learning.focus
+	match practice_entry(id):
+		"resume": return true
+		"unavailable": return false
+		"replace":
+			if not replace:
+				return false
 	var cursor: int = data.learning.practice_cursor
 	if id.is_empty():
 		var pool := Catalogue.ids("math",data.math.mode)+Catalogue.ids("reading",data.reading.mode)

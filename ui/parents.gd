@@ -4,8 +4,17 @@ const Catalogue = preload("res://core/catalogue.gd")
 const Learning = preload("res://core/learning.gd")
 const PAGE_SIZE = 4
 
+class DialogInput extends Node:
+	var receive: Callable
+
+	func _input(event):
+		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled()
+			receive.call(event)
+
 var status: Label
 var file_picker: FileDialog
+var dialog: ConfirmationDialog
 var candidate := {}
 
 func build():
@@ -31,9 +40,9 @@ func build():
 	btn("Skill details",116,394,250,48,app.go.bind("skills","FocusOff"),NAVY,22).name = "SkillDetails"
 	var start := btn("Start 3 activities",380,394,278,48,start_round,GOLD,22)
 	start.name = "StartPractice"
-	start.disabled = not Learning.eligible(d,d.learning.focus)
+	start.disabled = model.practice_entry(d.learning.focus) == "unavailable"
 	if round_paused():
-		btn("Resume practice",672,394,264,48,resume_round,TEAL,22).name = "ResumePractice"
+		btn("Resume "+Catalogue.SKILLS[d.learning.practice.skill][0],672,394,395,48,app.resume_practice,TEAL,20).name = "ResumePractice"
 	box(91,470,1098,112,Color("#e7f3df"),TEAL,16)
 	var village: Dictionary = d.village
 	var progress: String = {
@@ -56,7 +65,7 @@ func build():
 	btn("Import save",104,654,245,63,pick.bind(false),NAVY,23)
 	btn("Export save",374,654,245,63,pick.bind(true),NAVY,23)
 	btn("Motion on" if d.motion else "Motion off",644,654,245,63,toggle_motion,NAVY,23).name = "MotionToggle"
-	btn("Start over",914,654,245,63,confirm.bind(true),Color("#f6dcad"),23)
+	btn("Start over",914,654,245,63,confirm.bind(true),Color("#f6dcad"),23).name = "ResetProfile"
 
 func cycle(who: String):
 	var s: Dictionary = d[who]
@@ -79,10 +88,6 @@ func refresh(focus := ""):
 
 func round_paused() -> bool:
 	return d.learning.practice.has("task")
-
-func resume_round():
-	if round_paused():
-		app.go("focused_practice")
 
 func focus_label() -> String:
 	var selected: String = d.learning.focus
@@ -114,7 +119,7 @@ func build_skills():
 			skill_row(ids[index],249+i*96)
 	var start := btn("Start 3 activities",428,650,300,54,start_round,GOLD,23)
 	start.name = "StartPractice"
-	start.disabled = not Learning.eligible(d,d.learning.focus)
+	start.disabled = model.practice_entry(d.learning.focus) == "unavailable"
 	var previous := btn("Previous",104,650,182,54,change_page.bind(-1),NAVY,21)
 	previous.name = "PreviousSkills"
 	previous.disabled = app.skill_page == 0
@@ -163,11 +168,15 @@ func change_page(delta: int):
 	app.go("skills",target)
 
 func start_round():
-	if Learning.eligible(d,d.learning.focus) and model.start_practice(d.learning.focus):
-		app.go("focused_practice")
-		app.save()
+	app.request_practice("StartPractice")
+
+func controller_scope() -> Node:
+	return dialog if is_instance_valid(dialog) and dialog.visible else self
 
 func dismiss() -> bool:
+	if is_instance_valid(dialog) and dialog.visible:
+		dialog.hide()
+		return true
 	if app.route == "skills":
 		app.go("parents","SkillDetails")
 		return true
@@ -202,12 +211,22 @@ func selected(path: String, exporting: bool):
 func confirm(reset: bool):
 	var text := "Start over with no stars or friends?" if reset else "Load this save with %d stars?" % candidate.stars
 	var popup := ConfirmationDialog.new()
+	dialog = popup
 	add_child(popup)
+	app.navigation.reset_context()
+	var relay := DialogInput.new()
+	relay.receive = app.navigation.event
+	popup.add_child(relay)
 	popup.title = "Replace progress?"
 	popup.dialog_text = text+"\nThis will replace your current progress."
 	popup.ok_button_text = "Start over" if reset else "Load save"
 	popup.confirmed.connect(replace.bind(reset))
 	popup.popup_centered(Vector2i(480,190))
+	focus_confirmation.call_deferred(popup)
+
+func focus_confirmation(popup: ConfirmationDialog):
+	if is_inside_tree() and is_instance_valid(popup) and popup.is_inside_tree() and popup.visible:
+		popup.get_cancel_button().grab_focus()
 
 func replace(reset: bool):
 	if app.current != self:

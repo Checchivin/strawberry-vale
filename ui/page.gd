@@ -33,6 +33,18 @@ func build():
 func dismiss() -> bool:
 	return false
 
+func controller_scope() -> Node:
+	return self
+
+func controller_walking() -> bool:
+	return false
+
+func controller_interact():
+	pass
+
+func cancel_input():
+	pass
+
 func explorer_visual(at: Vector2, zoom: float, outfit: Dictionary = {}):
 	var actor := EXPLORER_SCENE.instantiate()
 	actor.position = at
@@ -119,6 +131,7 @@ func btn(text: String,x,y,w,h,fn: Callable,fill := TEAL,px := 26) -> Button:
 	focus.set_border_width_all(5)
 	b.add_theme_stylebox_override("focus",focus)
 	b.text = text
+	b.accessibility_name = text.strip_edges() if text != "" else "Open"
 	b.set_meta("planned",Vector2(w,h))
 	b.pressed.connect(fn)
 	rect(b,x,y,w,h)

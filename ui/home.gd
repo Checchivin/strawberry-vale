@@ -31,8 +31,10 @@ func switch_quest():
 	box(235,202,810,399)
 	label("Switch quests?",256,231,768,72,42)
 	label("You’ll keep your stars and friends. The unfinished rescue will start over.",300,325,680,110,27,INK,true)
-	btn("Keep playing",320,466,306,70,app.go.bind("meadow" if d.run.step == 4 else "quest"),TEAL)
-	btn("Switch",659,466,280,70,change,GOLD)
+	var keep := btn("Keep playing",320,466,306,70,app.resume_rescue,TEAL)
+	keep.name = "KeepRescue"
+	keep.grab_focus()
+	btn("Switch",659,466,280,70,change,GOLD).name = "SwitchRescue"
 
 func change():
 	d.run = {}
@@ -48,21 +50,22 @@ func trails():
 	label("Walk through the signs in order.",190,164,900,61,36)
 	for i in 2:
 		var x := 237+i*424
-		btn("",x,240,382,253,practice.bind(i),TEAL if i == 0 else NAVY)
+		var trail := btn("",x,240,382,253,practice.bind(i),TEAL if i == 0 else NAVY)
+		trail.name = ["NumberTrail","WordTrail"][i]
+		trail.tooltip_text = ["Number trail","Word trail"][i]
+		trail.accessibility_name = trail.tooltip_text
 		icon("math" if i == 0 else "book",x+139,254,104)
 		label("Number trail" if i == 0 else "Word trail",x,361,382,62,34,CREAM)
 		label("%d trails finished" % d.trails[i],x,423,382,43,23,PALE)
 	btn("Practice with Pip",237,526,382,62,pip_practice,GOLD,25).name = "PipPractice"
 	if d.learning.practice.has("task"):
-		btn("Resume practice",661,526,382,62,app.go.bind("focused_practice"),TEAL,25).name = "ResumePractice"
+		btn("Resume "+model.Catalogue.SKILLS[d.learning.practice.skill][0],661,526,382,62,app.resume_practice,TEAL,25).name = "ResumePractice"
 	note = label("Three activities. Your rescue will wait for you.",205,602,870,65,24,INK,true)
 
 func pip_practice():
-	if not model.start_practice():
+	if not app.request_practice("PipPractice"):
 		note.text = "The current focus needs a different level. Choose an available skill in Parent settings."
 		return
-	app.go("focused_practice")
-	app.save()
 
 func practice(mode: int):
 	app.trail_mode = mode

@@ -2,6 +2,9 @@ extends "res://ui/page.gd"
 
 const WalkHistory = preload("res://core/walk_history.gd")
 const SPOTS = [Vector2(402,435),Vector2(1020,342),Vector2(803,586)]
+const KEYS = {KEY_LEFT:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_DOWN:Vector2.DOWN,
+	KEY_A:Vector2.LEFT,KEY_D:Vector2.RIGHT,KEY_W:Vector2.UP,KEY_S:Vector2.DOWN}
+var keys := {}
 var pos := Vector2(193,553)
 var destination := Vector2.ZERO
 var runner: TextureRect
@@ -45,6 +48,8 @@ func build():
 		var p: Vector2 = SPOTS[order[i]]
 		var tag: String = sequence[i] if mode != -1 else ""
 		var b := btn(tag,p.x-47,p.y-47,94,94,walk.bind(p),GOLD if mode >= 0 else NAVY,45)
+		b.name = "MeadowMark%d" % i
+		b.accessibility_name = "Star" if mode == -1 else tag
 		marks[i] = [p,b]
 		if mode == -1:
 			marks[i].append(icon("star",p.x-36,p.y-36,72))
@@ -64,15 +69,36 @@ func build():
 	message = label("",193,701,894,60,25,CREAM)
 	update_message()
 	draw_player(false)
+	get_window().focus_exited.connect(cancel_input)
 
 func update_message():
 	if mode == -1:
-		message.text = "%d / 3     Tap stars or use arrows. %s follows you." % [tally,model.FRIENDS[animal_id]] if explorer != null else "%d / 3     Tap the stars or use the arrow keys." % tally
+		var move_text: String = app.input_prompt("Stick to steer · D-pad for stars","Arrows or WASD to walk","Tap the stars")
+		message.text = "%d / 3     %s" % [tally,move_text]
 	elif tally < 3:
 		message.text = "%d / 3     Find the %s    %s" % [tally, "number" if mode == 0 else "letter", sequence[tally]]
 
 func walk(p: Vector2):
 	destination = p.clamp(Vector2(85,330),Vector2(1195,620))
+
+func controller_walking() -> bool:
+	return not done
+
+func cancel_input():
+	keys.clear()
+	destination = Vector2.ZERO
+	app.navigation.reset_context()
+
+func _input(e):
+	if e is InputEventKey:
+		var key: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
+		if key in KEYS:
+			if e.pressed and not e.echo:
+				app.navigation.use_keyboard()
+				keys[key] = KEYS[key]
+			elif not e.pressed:
+				keys.erase(key)
+			get_viewport().set_input_as_handled()
 
 func _unhandled_input(e):
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -103,7 +129,10 @@ func draw_player(walking: bool, delta := 0.0):
 func tick(delta: float):
 	if done or not is_instance_valid(runner):
 		return
-	var axis := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+	var axis: Vector2 = app.navigation.vector()
+	for direction in keys.values():
+		axis += direction
+	axis = axis.limit_length()
 	var old := pos
 	if axis != Vector2.ZERO:
 		destination = Vector2.ZERO
@@ -117,6 +146,8 @@ func tick(delta: float):
 		if explorer == null:
 			runner.flip_h = facing < 0
 	draw_player(pos != old,delta)
+	if mode == -1:
+		update_message()
 	for i in marks.keys():
 		if pos.distance_to(marks[i][0]) < 58:
 			pickup(i)

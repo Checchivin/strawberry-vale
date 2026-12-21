@@ -375,6 +375,7 @@ func spell():
 			object_name = object_name[0]+"  •  "+object_name
 		var b := control("",x,377,212,195,choose_object.bind(id),TEAL,26,"Object_"+id)
 		b.tooltip_text = object_name
+		b.accessibility_name = object_name
 		b.disabled = excluded
 		art(id,x+54,386,102,109).modulate.a = 0.52 if excluded else 1.0
 		label(object_name,x+8,505,196,57,26,INK if excluded else CREAM)

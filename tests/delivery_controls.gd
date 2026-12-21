@@ -130,6 +130,8 @@ func journal_to_post(keyboard: bool):
 	if app.route != "adventures":
 		check(false,"My Adventures from the map")
 		return
+	if app.journal_region != "pebblebrook":
+		await act("VillageTab",keyboard)
 	await capture("journal-"+str(keyboard))
 	await act("Guide_mail",keyboard)
 	if app.route != "village":
@@ -202,6 +204,7 @@ func keyboard_route():
 	await unload()
 	await launch()
 	await act("AdventuresEntry",true)
+	await act("VillageTab",true)
 	await act("Guide_mail",true)
 	check(letter() == paused and app.current.leader.position == app.current.approaches.mail_post,"reopened address has the same choices and safe spawn")
 	await walk_to("post",true)
